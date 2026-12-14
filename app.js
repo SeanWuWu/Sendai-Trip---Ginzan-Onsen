@@ -198,10 +198,7 @@
   // ==================== Navigation (4 Main Tabs + Pocket 4 Sub-Tabs) ====================
   const walletFab = document.getElementById('btn-wallet-fab');
   const bottomTaishoNav = document.getElementById('bottom-taisho-nav');
-  const navGlassIndicator = document.getElementById('nav-glass-indicator');
   const TAB_ORDER = ['itinerary', 'places', 'wallet', 'pocket'];
-  let activeTabIdx = 0;
-  let glassGlideTimer = null;
 
   function switchTab(tabName) {
     document.querySelectorAll('.tab-pane').forEach((p) => {
@@ -212,16 +209,7 @@
     });
     const nextIdx = TAB_ORDER.indexOf(tabName);
     if (nextIdx >= 0 && bottomTaishoNav) {
-      const moved = nextIdx !== activeTabIdx;
-      activeTabIdx = nextIdx;
       bottomTaishoNav.style.setProperty('--active-idx', String(nextIdx));
-      if (moved && navGlassIndicator) {
-        navGlassIndicator.classList.add('is-gliding');
-        clearTimeout(glassGlideTimer);
-        glassGlideTimer = setTimeout(() => {
-          navGlassIndicator.classList.remove('is-gliding');
-        }, 230);
-      }
     }
     if (walletFab) walletFab.classList.toggle('visible', tabName === 'wallet');
     window.scrollTo(0, 0);
@@ -774,7 +762,7 @@
   });
 
   // ==================== TAB 2: 探店口袋名單 (Places) ====================
-  let placesState = { visitedIds: [], customPlaces: [] };
+  let placesState = { visitedIds: [], customPlaces: [], deletedIds: [] };
   try {
     const savedPl = safeStorage.get('sendai_places_v3');
     if (savedPl) {
@@ -782,12 +770,17 @@
       if (parsed && typeof parsed === 'object') {
         placesState.visitedIds = Array.isArray(parsed.visitedIds) ? parsed.visitedIds : [];
         placesState.customPlaces = Array.isArray(parsed.customPlaces) ? parsed.customPlaces : [];
+        placesState.deletedIds = Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [];
       }
     }
   } catch (_) {}
 
   let activePlaceFilter = 'ALL';
-  function getAllPlaces() { return [...(DATA.defaultPlaces || []), ...placesState.customPlaces]; }
+  function getAllPlaces() {
+    const delSet = new Set(placesState.deletedIds || []);
+    const defaults = (DATA.defaultPlaces || []).filter((p) => !delSet.has(p.id));
+    return [...placesState.customPlaces, ...defaults];
+  }
   function savePlacesState(skipCloud = false) {
     safeStorage.set('sendai_places_v3', JSON.stringify(placesState));
     if (!skipCloud) scheduleCloudPush();
@@ -835,9 +828,14 @@
             <a href="${mapUrlFor(p.q || p.jpName, p.name)}" target="_blank" rel="noopener" class="taisho-action-btn">
               ${CRAFT.map}<span>Google 地圖</span>
             </a>
-            <button type="button" class="btn-brass-secondary" style="padding:7px 12px;font-size:12px;" data-sched-id="${escHtml(p.id)}">
-              ${CRAFT.plus}<span>排入行程</span>
-            </button>
+            <div class="btn-group">
+              <button type="button" class="taisho-action-btn is-danger" data-del-place-id="${escHtml(p.id)}" title="刪除此名單" aria-label="刪除此名單">
+                ${CRAFT.del}
+              </button>
+              <button type="button" class="btn-brass-secondary" style="padding:7px 12px;" data-sched-id="${escHtml(p.id)}">
+                ${CRAFT.plus}<span>排入行程</span>
+              </button>
+            </div>
           </div>
         </article>
       `;
@@ -863,6 +861,28 @@
   });
 
   document.getElementById('places-grid')?.addEventListener('click', (e) => {
+    const delBtn = e.target.closest('[data-del-place-id]');
+    if (delBtn) {
+      e.stopPropagation();
+      const id = delBtn.dataset.delPlaceId;
+      const target = getAllPlaces().find((p) => p.id === id);
+      if (!target) return;
+      haptic(6);
+      askConfirm(`確定要從探店口袋名單中刪除「${target.name}」嗎？`, () => {
+        const customIdx = placesState.customPlaces.findIndex((p) => p.id === id);
+        if (customIdx >= 0) {
+          placesState.customPlaces.splice(customIdx, 1);
+        } else {
+          if (!Array.isArray(placesState.deletedIds)) placesState.deletedIds = [];
+          if (!placesState.deletedIds.includes(id)) placesState.deletedIds.push(id);
+        }
+        placesState.visitedIds = placesState.visitedIds.filter((v) => v !== id);
+        savePlacesState();
+        renderPlaces();
+        showToast(`✓ 已刪除「${target.name}」`);
+      });
+      return;
+    }
     const visitBtn = e.target.closest('[data-visit-id]');
     if (visitBtn) {
       haptic(6);
@@ -1761,7 +1781,11 @@
     if (Array.isArray(data.tickets)) { allTickets = data.tickets; saveTickets(true); }
     if (Array.isArray(data.checklist)) { allChecklist = data.checklist; saveChecklist(true); }
     if (data.placesState && typeof data.placesState === 'object') {
-      placesState = { visitedIds: Array.isArray(data.placesState.visitedIds) ? data.placesState.visitedIds : [], customPlaces: Array.isArray(data.placesState.customPlaces) ? data.placesState.customPlaces : [] };
+      placesState = {
+        visitedIds: Array.isArray(data.placesState.visitedIds) ? data.placesState.visitedIds : [],
+        customPlaces: Array.isArray(data.placesState.customPlaces) ? data.placesState.customPlaces : [],
+        deletedIds: Array.isArray(data.placesState.deletedIds) ? data.placesState.deletedIds : []
+      };
       savePlacesState(true);
     }
     if (data.transitSelection) { transitSelection = { ...transitSelection, ...data.transitSelection }; safeStorage.set('sendai_transit_plan_v3', JSON.stringify(transitSelection)); }
@@ -1853,7 +1877,7 @@
       loadDays(); loadExpenses();
       allTickets = JSON.parse(JSON.stringify(DATA.defaultTickets || []));
       allChecklist = JSON.parse(JSON.stringify(DATA.defaultChecklist || []));
-      placesState = { visitedIds: [], customPlaces: [] };
+      placesState = { visitedIds: [], customPlaces: [], deletedIds: [] };
       tripBudgetTwd = DATA.tripMeta?.defaultBudgetTwd || 60000;
       transitSelection = { outbound: 'd3-plan-prime', returnPlans: 'd4-plan-prime' };
       renderAll();
