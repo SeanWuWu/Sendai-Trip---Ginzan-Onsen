@@ -129,7 +129,7 @@ a {
   z-index: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(180deg, rgba(16, 22, 32, 0.70) 0%, rgba(18, 24, 34, 0.80) 42%, rgba(14, 19, 28, 0.93) 100%),
+    linear-gradient(180deg, rgba(14, 20, 30, 0.56) 0%, rgba(16, 22, 32, 0.72) 44%, rgba(12, 17, 26, 0.88) 100%),
     var(--bg-photo-url, url('./ginzan-bg-opt.jpg'));
   background-size: cover;
   background-position: center 20%;
@@ -180,18 +180,18 @@ a {
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;
-  transition: all 0.22s var(--ease-out);
+  transition: all 0.24s var(--ease-out);
 }
 
 .taisho-nav-svg .svg-accent-fill {
   fill: currentColor;
   fill-opacity: 0.14;
   stroke: none;
-  transition: fill-opacity 0.22s ease;
+  transition: fill-opacity 0.24s ease;
 }
 
 /* ==========================================================================
-   App Shell & 頂部 v2.16 整合式琥珀金膠囊列
+   App Shell & 頂部 v2.16 整合式琥珀金膠囊列（嚴格保護 iPhone 直向安全區）
    ========================================================================== */
 .app-shell {
   position: relative;
@@ -199,13 +199,13 @@ a {
   max-width: 500px;
   margin: 0 auto;
   min-height: 100dvh;
-  padding-bottom: calc(104px + env(safe-area-inset-bottom, 16px));
+  padding-bottom: calc(max(24px, env(safe-area-inset-bottom, 24px)) + 110px);
 }
 
 .top-capsule-bar {
   position: relative;
   z-index: 40;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 8px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1375,11 +1375,11 @@ a {
   border-top: 1px dashed rgba(226, 166, 84, 0.28);
 }
 
-/* 右下懸浮琥珀金圓形「＋」按鈕 */
+/* 右下懸浮琥珀金圓形「＋」按鈕（遠離底部液態玻璃導覽列） */
 .wallet-fab {
   position: fixed;
-  right: 18px;
-  bottom: calc(92px + env(safe-area-inset-bottom, 12px));
+  right: max(18px, calc(50vw - 232px));
+  bottom: calc(max(24px, env(safe-area-inset-bottom, 24px)) + 82px);
   z-index: 35;
   width: 52px;
   height: 52px;
@@ -1387,7 +1387,7 @@ a {
   background: linear-gradient(135deg, #EDC072, #C98A34);
   color: #131922;
   border: 1px solid rgba(255, 240, 200, 0.55);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52), 0 0 18px rgba(226, 166, 84, 0.42);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52), 0 0 18px rgba(226, 166, 84, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.55);
   display: none;
   align-items: center;
   justify-content: center;
@@ -1959,58 +1959,168 @@ a {
 }
 
 /* ==========================================================================
-   底部懸浮大正琉璃膠囊導覽列（4 顆：行程｜探店｜記帳｜票券）
+   底部懸浮 iOS 26 Liquid Glass 液態玻璃導覽列（4 顆：行程｜探店｜記帳｜票券）
+   - 支援 iPhone Safari & Chrome 60fps 硬體加速多層光學玻璃折射
+   - 嚴格保留底部安全距離 max(24px, env(safe-area-inset-bottom))，絕不與 Home Bar 重疊
    ========================================================================== */
 .bottom-taisho-nav {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: max(14px, env(safe-area-inset-bottom, 14px));
+  bottom: max(24px, env(safe-area-inset-bottom, 24px));
   z-index: 50;
-  width: min(calc(100vw - 24px), 440px);
-  padding: 7px 8px;
+  width: min(calc(100vw - 28px), 444px);
+  padding: 6px;
   border-radius: var(--radius-pill);
-  background: var(--bg-nav);
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  border: 1px solid rgba(226, 166, 84, 0.34);
-  box-shadow: var(--shadow-float), 0 0 22px rgba(226, 166, 84, 0.15), var(--hairline-gold);
+  background: linear-gradient(
+    180deg,
+    rgba(36, 46, 66, 0.42) 0%,
+    rgba(16, 22, 34, 0.56) 100%
+  );
+  backdrop-filter: blur(28px) saturate(210%) brightness(1.10);
+  -webkit-backdrop-filter: blur(28px) saturate(210%) brightness(1.10);
+  border: 1px solid rgba(255, 244, 224, 0.24);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.56),
+    0 4px 14px rgba(0, 0, 0, 0.28),
+    0 0 24px rgba(226, 166, 84, 0.14),
+    inset 0 1.5px 1px rgba(255, 250, 238, 0.44),
+    inset 0 -1px 1.5px rgba(226, 166, 84, 0.22),
+    inset 1px 0 1px rgba(255, 255, 255, 0.14),
+    inset -1px 0 1px rgba(255, 255, 255, 0.10);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
+  gap: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* 液態玻璃外框上方曲面高光折射層 (Fresnel Top Specular Sheen) */
+.bottom-taisho-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0 8px auto 8px;
+  height: 52%;
+  border-radius: 9999px 9999px 50% 50%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 252, 245, 0.22) 0%,
+    rgba(255, 250, 240, 0.06) 58%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 底部暖金折射漫反射邊緣 */
+.bottom-taisho-nav::after {
+  content: "";
+  position: absolute;
+  inset: auto 18px 0 18px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(243, 200, 127, 0.48) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 滑動式 iOS Liquid Glass 液態水滴透鏡 (Active Sliding Glass Droplet) */
+.nav-glass-indicator {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: calc((100% - 12px) / 4);
+  border-radius: var(--radius-pill);
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    120% 95% at 50% 0%,
+    rgba(255, 246, 226, 0.34) 0%,
+    rgba(226, 166, 84, 0.23) 48%,
+    rgba(226, 166, 84, 0.11) 100%
+  );
+  border: 1px solid rgba(255, 238, 204, 0.42);
+  box-shadow:
+    0 5px 14px rgba(0, 0, 0, 0.32),
+    0 0 18px rgba(226, 166, 84, 0.28),
+    inset 0 1.5px 1.2px rgba(255, 255, 255, 0.64),
+    inset 0 -2px 4px rgba(226, 166, 84, 0.28);
+  transform: translate3d(calc(var(--active-idx, 0) * 100%), 0, 0) scale(1);
+  transition: transform 0.44s cubic-bezier(0.32, 1.24, 0.46, 1), filter 0.24s ease;
+  will-change: transform;
+}
+
+/* 液態水滴頂部月牙高光 */
+.nav-glass-indicator::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 14%;
+  right: 14%;
+  height: 44%;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 248, 232, 0.08) 70%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/* 切換分頁瞬間的液態水滴彈性拉伸 */
+.nav-glass-indicator.is-gliding {
+  transform: translate3d(calc(var(--active-idx, 0) * 100%), 0, 0) scaleX(1.13) scaleY(0.91);
+  filter: brightness(1.16);
 }
 
 .taisho-nav-tab {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 3px;
-  padding: 6px 4px;
+  min-height: 48px;
+  padding: 7px 4px;
   border-radius: var(--radius-pill);
-  color: var(--text-sub);
+  background: transparent;
+  color: rgba(235, 229, 219, 0.72);
   font-size: 11px;
   font-weight: 700;
-  transition: all 0.18s var(--ease-out);
+  letter-spacing: 0.02em;
+  transition: color 0.22s ease, transform 0.16s var(--ease-out);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.taisho-nav-tab:active {
+  transform: scale(0.92);
 }
 
 .taisho-nav-tab.active {
-  background: rgba(226, 166, 84, 0.16);
-  color: var(--amber-bright);
+  color: #FFF5E1;
+  text-shadow: 0 0 10px rgba(226, 166, 84, 0.50);
 }
 
 .taisho-nav-tab.active .taisho-nav-svg {
-  color: var(--amber);
-  filter: drop-shadow(0 0 6px rgba(226, 166, 84, 0.6));
-  transform: translateY(-1px) scale(1.06);
+  color: var(--amber-bright);
+  filter: drop-shadow(0 0 8px rgba(226, 166, 84, 0.72));
+  transform: translateY(-1px) scale(1.07);
 }
 
 .taisho-nav-tab.active .taisho-nav-svg .svg-accent-fill {
-  fill-opacity: 0.34;
+  fill-opacity: 0.36;
 }
 
 /* ==========================================================================
-   Modals & 大正大字展示框（含高對比白底切換）
+   Modals & 大正大字展示框（含高對比白底切換 + 行動裝置上下安全區保護）
    ========================================================================== */
 .modal-backdrop {
   position: fixed;
@@ -2022,7 +2132,7 @@ a {
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 16px 14px calc(22px + env(safe-area-inset-bottom, 0px));
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 14px calc(28px + env(safe-area-inset-bottom, 0px));
 }
 
 .modal-backdrop.open {

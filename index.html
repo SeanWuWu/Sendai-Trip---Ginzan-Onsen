@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#131922" />
   <meta name="description" content="2027年3月仙台、松島海岸與銀山溫泉 5天4夜雙人隨身旅誌：大正浪漫琥珀金琉璃風格、探店口袋名單、銀山接駁互動時間軸、日語語音指差卡與共同記帳。" />
   <meta property="og:title" content="仙台・銀山溫泉 雙人旅誌｜大正浪漫 v3.0" />
@@ -551,9 +551,10 @@
       </svg>
     </button>
 
-    <!-- 底部懸浮大正琉璃 4 主導覽列（完整還原和洋立體雙色金線 SVG：行程｜探店｜記帳｜票券） -->
-    <nav class="bottom-taisho-nav" aria-label="行動版底部導覽">
-      <button type="button" class="taisho-nav-tab active" data-tab="itinerary">
+    <!-- 底部懸浮 iOS Liquid Glass 液態玻璃 4 主導覽列（遠離 iPhone 底部橫槓） -->
+    <nav class="bottom-taisho-nav" id="bottom-taisho-nav" style="--active-idx: 0;" aria-label="行動版底部導覽">
+      <span class="nav-glass-indicator" id="nav-glass-indicator" aria-hidden="true"></span>
+      <button type="button" class="taisho-nav-tab active" data-tab="itinerary" data-tab-idx="0">
         <!-- 和洋立體：鳥居 -->
         <svg class="taisho-nav-svg" viewBox="0 0 24 24">
           <path class="svg-accent-fill" d="M3 5.5c5.5 1.6 12.5 1.6 18 0v2.2c-5.5 1.4-12.5 1.4-18 0z"/>
@@ -567,7 +568,7 @@
         <span>行程</span>
       </button>
 
-      <button type="button" class="taisho-nav-tab" data-tab="places">
+      <button type="button" class="taisho-nav-tab" data-tab="places" data-tab-idx="1">
         <!-- 和洋立體：水滴探店地標 -->
         <svg class="taisho-nav-svg" viewBox="0 0 24 24">
           <ellipse cx="12" cy="21" rx="4.5" ry="1.4" opacity="0.55"/>
@@ -578,7 +579,7 @@
         <span>探店</span>
       </button>
 
-      <button type="button" class="taisho-nav-tab" data-tab="wallet">
+      <button type="button" class="taisho-nav-tab" data-tab="wallet" data-tab-idx="2">
         <!-- 和洋立體：大正復古口金包 -->
         <svg class="taisho-nav-svg" viewBox="0 0 24 24">
           <path class="svg-accent-fill" d="M4 9.5h16l1.5 9a2.5 2.5 0 0 1-2.5 2.5H5a2.5 2.5 0 0 1-2.5-2.5z"/>
@@ -591,7 +592,7 @@
         <span>記帳</span>
       </button>
 
-      <button type="button" class="taisho-nav-tab" data-tab="pocket">
+      <button type="button" class="taisho-nav-tab" data-tab="pocket" data-tab-idx="3">
         <!-- 和洋立體：大正硬券鐵道車票 -->
         <svg class="taisho-nav-svg" viewBox="0 0 24 24">
           <path class="svg-accent-fill" d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 6.5v3a2.5 2.5 0 0 0 0 5v3a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-3a2.5 2.5 0 0 0 0-5z"/>

@@ -197,6 +197,11 @@
 
   // ==================== Navigation (4 Main Tabs + Pocket 4 Sub-Tabs) ====================
   const walletFab = document.getElementById('btn-wallet-fab');
+  const bottomTaishoNav = document.getElementById('bottom-taisho-nav');
+  const navGlassIndicator = document.getElementById('nav-glass-indicator');
+  const TAB_ORDER = ['itinerary', 'places', 'wallet', 'pocket'];
+  let activeTabIdx = 0;
+  let glassGlideTimer = null;
 
   function switchTab(tabName) {
     document.querySelectorAll('.tab-pane').forEach((p) => {
@@ -205,6 +210,19 @@
     document.querySelectorAll('.taisho-nav-tab, .desktop-nav-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === tabName);
     });
+    const nextIdx = TAB_ORDER.indexOf(tabName);
+    if (nextIdx >= 0 && bottomTaishoNav) {
+      const moved = nextIdx !== activeTabIdx;
+      activeTabIdx = nextIdx;
+      bottomTaishoNav.style.setProperty('--active-idx', String(nextIdx));
+      if (moved && navGlassIndicator) {
+        navGlassIndicator.classList.add('is-gliding');
+        clearTimeout(glassGlideTimer);
+        glassGlideTimer = setTimeout(() => {
+          navGlassIndicator.classList.remove('is-gliding');
+        }, 230);
+      }
+    }
     if (walletFab) walletFab.classList.toggle('visible', tabName === 'wallet');
     window.scrollTo(0, 0);
   }
