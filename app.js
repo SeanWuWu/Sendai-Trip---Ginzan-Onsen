@@ -77,8 +77,11 @@
 
   function syncIslandScrollState() {
     if (!islandPill) return;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    islandPill.style.setProperty('--island-progress', ratio.toFixed(3));
     if (islandPill.classList.contains('is-island-toast')) return;
-    const isScrolled = window.scrollY >= 72;
+    const isScrolled = window.scrollY >= 48;
     islandPill.classList.toggle('is-island-compact', isScrolled);
   }
 
@@ -159,8 +162,10 @@
     });
   });
 
-  // #2 Draggable Bottom Sheet：自動注入 iOS 底部抽屜拖曳手把並支援手機下滑收合
+  // #2 Draggable Bottom Sheet：自動注入 iOS 底部抽屜拖曳手把＋內建「調校玻璃」直達鍵並支援手機下滑收合
+  let toggleGlassStudioForModal = function () {};
   (function initDraggableSheets() {
+    const sliderIconSvg = '<svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2.2" fill="currentColor"/></svg>';
     document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
       if (backdrop.id === 'modal-confirm') return;
       const sheet = backdrop.querySelector('.modal-sheet');
@@ -171,6 +176,27 @@
         grab.setAttribute('aria-hidden', 'true');
         grab.innerHTML = '<span class="sheet-grabber"></span>';
         sheet.insertBefore(grab, sheet.firstChild);
+      }
+
+      // 在每個抽屜標題列右側加入「調校玻璃」直達按鈕，開著抽屜也能一鍵上下分屏微調玻璃
+      const head = sheet.querySelector('.modal-head');
+      const closeBtn = head?.querySelector('.modal-close');
+      if (head && closeBtn && !head.querySelector('.modal-glass-btn')) {
+        const actions = document.createElement('div');
+        actions.className = 'modal-head-actions';
+        const gBtn = document.createElement('button');
+        gBtn.type = 'button';
+        gBtn.className = 'modal-glass-btn';
+        gBtn.title = '即時調校抽屜玻璃效果';
+        gBtn.innerHTML = `${sliderIconSvg}<span>調校玻璃</span>`;
+        gBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          haptic(5);
+          toggleGlassStudioForModal();
+        });
+        head.insertBefore(actions, closeBtn);
+        actions.appendChild(gBtn);
+        actions.appendChild(closeBtn);
       }
 
       let active = false;
@@ -2017,9 +2043,16 @@
     box.innerHTML = allTickets.map((t, idx) => {
       const joined = `${t.title || ''} ${t.code || ''}`;
       const isFlight = /航空|JX|飛行|機場|TPE|SDJ|FLIGHT|班機/i.test(joined);
-      const vehicleSvg = isFlight
-        ? '<path d="M54 3.5l1.6 4.1 4.2 1.1-4.2 1.1-1.6 4.1-1.6-4.1-4.2-1.1 4.2-1.1z" fill="var(--amber-bright)" opacity="0.95"/>'
-        : '<rect x="50" y="5.5" width="8" height="4.8" rx="2.2" fill="var(--amber-bright)"/><line x1="51.8" y1="7.9" x2="56.2" y2="7.9" stroke="#141A24" stroke-width="1.2"/>';
+      const arcD = isFlight ? 'M 10 34 Q 62 2 114 34' : 'M 10 26 L 114 26';
+      const dotY = isFlight ? 34 : 26;
+      const moverSvg = isFlight
+        ? `<svg class="flighty-plane-mover" viewBox="-11 -10 22 20" aria-hidden="true">
+             <path class="flighty-plane-icon" d="M 8 0 L 2.4 -1.4 L -3.4 -8.2 L -5.4 -8.2 L -2.6 -1.5 L -6.8 -1.1 L -8.6 -3.5 L -10 -3.5 L -8.6 0 L -10 3.5 L -8.6 3.5 L -6.8 1.1 L -2.6 1.5 L -5.4 8.2 L -3.4 8.2 L 2.4 1.4 Z"/>
+           </svg>`
+        : `<svg class="flighty-plane-mover is-rail" viewBox="-11 -6 22 12" aria-hidden="true">
+             <path class="flighty-plane-icon" d="M -8 -3.2 L 4 -3.2 Q 9 -3.2 10 0 Q 9 3.2 4 3.2 L -8 3.2 Z"/>
+             <line x1="-5" y1="0" x2="5" y2="0" stroke="#131922" stroke-width="1.2"/>
+           </svg>`;
       return `
       <article class="taisho-card vintage-ticket-card" data-tkt-idx="${idx}">
         <div class="ticket-head">
@@ -2032,14 +2065,18 @@
             <div class="station-time">${escHtml(t.fromTime || '')}</div>
           </div>
           <div class="route-mid">
-            <span class="route-dur">${isFlight ? '✈ ' : '🚄 '}${escHtml(t.duration || '直達')}</span>
-            <svg class="flighty-arc-svg" viewBox="0 0 108 28" aria-hidden="true">
-              <path class="flighty-arc-track" d="M 8 23 Q 54 1 100 23"/>
-              <path class="flighty-arc-glow" d="M 8 23 Q 54 1 100 23"/>
-              <circle class="flighty-arc-dot" cx="8" cy="23" r="2.6"/>
-              <circle class="flighty-arc-dot" cx="100" cy="23" r="2.6"/>
-              ${vehicleSvg}
-            </svg>
+            <div class="flighty-stage">
+              <svg class="flighty-arc-svg" viewBox="0 0 124 44" aria-hidden="true">
+                <path class="flighty-arc-track" d="${arcD}"/>
+                <path class="flighty-arc-trail" d="${arcD}"/>
+                <circle class="flighty-dot-ring" cx="10" cy="${dotY}" r="3.6"/>
+                <circle class="flighty-arc-dot" cx="10" cy="${dotY}" r="2.6"/>
+                <circle class="flighty-dot-ring" cx="114" cy="${dotY}" r="3.6" style="animation-delay:1.2s;"/>
+                <circle class="flighty-arc-dot" cx="114" cy="${dotY}" r="2.6"/>
+              </svg>
+              ${moverSvg}
+            </div>
+            <span class="route-dur">${escHtml(t.duration || '直達')}</span>
           </div>
           <div class="station-col">
             <div class="station-city">${escHtml(t.toCity || '抵達')}</div>
@@ -2829,11 +2866,29 @@
     const trigger = document.getElementById('btn-toggle-studio');
     if (!panel || !trigger) return;
 
+    function selectStudioTab(tabKey) {
+      document.querySelectorAll('#gs-tabs .gs-tab').forEach((b) => b.classList.toggle('active', b.dataset.gstab === tabKey));
+      document.querySelectorAll('.gs-pane').forEach((p) => p.classList.toggle('active', p.id === `gspane-${tabKey}`));
+    }
+
     function setStudioOpen(open) {
       panel.classList.toggle('open', open);
       trigger.classList.toggle('active', open);
       document.body.classList.toggle('studio-preview-dock', open);
+      document.body.classList.toggle('studio-open', open);
+      document.querySelectorAll('.modal-glass-btn').forEach((b) => b.classList.toggle('active', open));
     }
+
+    toggleGlassStudioForModal = function () {
+      const nextOpen = !panel.classList.contains('open');
+      if (nextOpen) {
+        panel.classList.remove('is-bottom');
+        const posBtnEl = document.getElementById('btn-gs-pos');
+        if (posBtnEl) posBtnEl.textContent = '移至底部';
+        selectStudioTab('modals');
+      }
+      setStudioOpen(nextOpen);
+    };
 
     trigger.addEventListener('click', () => { haptic(6); setStudioOpen(!panel.classList.contains('open')); });
     document.getElementById('btn-open-studio-cloud')?.addEventListener('click', () => { haptic(6); setStudioOpen(true); });
@@ -2853,10 +2908,7 @@
     window.addEventListener('pointercancel', endPeek);
 
     document.querySelectorAll('#gs-tabs .gs-tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#gs-tabs .gs-tab').forEach((b) => b.classList.toggle('active', b === btn));
-        document.querySelectorAll('.gs-pane').forEach((p) => p.classList.toggle('active', p.id === `gspane-${btn.dataset.gstab}`));
-      });
+      btn.addEventListener('click', () => selectStudioTab(btn.dataset.gstab));
     });
 
     document.querySelectorAll('#gs-presets .gs-preset').forEach((btn) => {
@@ -2939,92 +2991,6 @@
         showToast('✓ 已成功套用匯入的液態玻璃設定！');
       } catch (_) {
         showToast('JSON 格式解析失敗，請確認內容完整');
-      }
-    });
-  })();
-
-  // ==================== #5 Apple Wallet Specular Sheen 動態流光折射 ====================
-  (function initSpecularSheen() {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const root = document.documentElement;
-    let rafPending = false;
-    let targetX = 24;
-    let targetAngle = 122;
-    let gyroActive = false;
-
-    function flushSheen() {
-      rafPending = false;
-      root.style.setProperty('--sheen-x', `${targetX.toFixed(1)}%`);
-      root.style.setProperty('--sheen-angle', `${targetAngle.toFixed(1)}deg`);
-    }
-
-    function scheduleSheen(xPct, angleDeg) {
-      targetX = Math.max(8, Math.min(92, xPct));
-      targetAngle = Math.max(112, Math.min(136, angleDeg));
-      if (!rafPending) {
-        rafPending = true;
-        requestAnimationFrame(flushSheen);
-      }
-    }
-
-    // 捲動連動流光折射（手機不開陀螺儀也自然流動）
-    window.addEventListener('scroll', () => {
-      if (gyroActive) return;
-      const maxScroll = Math.max(360, document.documentElement.scrollHeight - window.innerHeight);
-      const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-      scheduleSheen(14 + ratio * 74, 114 + ratio * 20);
-    }, { passive: true });
-
-    // 滑鼠／觸控指標微幅流光跟隨
-    window.addEventListener('pointermove', (e) => {
-      if (gyroActive || e.pointerType === 'touch') return;
-      const rx = e.clientX / Math.max(1, window.innerWidth);
-      const ry = e.clientY / Math.max(1, window.innerHeight);
-      scheduleSheen(12 + rx * 76, 114 + ry * 20);
-    }, { passive: true });
-
-    function bindGyroListener() {
-      if (gyroActive) return;
-      window.addEventListener('deviceorientation', (ev) => {
-        if (typeof ev.gamma !== 'number' && typeof ev.beta !== 'number') return;
-        gyroActive = true;
-        const gamma = Math.max(-35, Math.min(35, ev.gamma || 0));
-        const beta = Math.max(-30, Math.min(60, (ev.beta || 30) - 30));
-        const xPct = 50 + (gamma / 35) * 40;
-        const angleDeg = 124 + (beta / 45) * 11;
-        scheduleSheen(xPct, angleDeg);
-      }, { passive: true });
-    }
-
-    // 非 iOS 裝置（無需授權）自動掛載陀螺儀；iPhone Safari 透過按鈕授權
-    if (typeof window.DeviceOrientationEvent !== 'undefined' && typeof window.DeviceOrientationEvent.requestPermission !== 'function') {
-      bindGyroListener();
-    }
-
-    const gyroBtn = document.getElementById('btn-gs-gyro');
-    gyroBtn?.addEventListener('click', async () => {
-      haptic(6);
-      if (typeof window.DeviceOrientationEvent === 'undefined') {
-        showToast('此瀏覽器不支援陀螺儀，已自動改用捲動流光折射');
-        return;
-      }
-      if (typeof window.DeviceOrientationEvent.requestPermission === 'function') {
-        try {
-          const res = await window.DeviceOrientationEvent.requestPermission();
-          if (res === 'granted') {
-            bindGyroListener();
-            gyroBtn.textContent = '✓ 已啟用手機陀螺儀流光';
-            showToast('✓ 已啟用手機陀螺儀流光折射');
-          } else {
-            showToast('未授權陀螺儀，將持續使用捲動流光折射');
-          }
-        } catch (_) {
-          showToast('此環境無法請求陀螺儀權限，已維持捲動流光');
-        }
-      } else {
-        bindGyroListener();
-        gyroBtn.textContent = '✓ 陀螺儀／捲動流光運作中';
-        showToast('✓ 已啟用陀螺儀與捲動動態流光折射');
       }
     });
   })();
