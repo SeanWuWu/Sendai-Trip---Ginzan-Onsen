@@ -58,6 +58,8 @@
   --bg-blur: 0px;
   --bg-sat: 100%;
   --font-scale: 1;
+  --sheen-x: 24%;
+  --sheen-angle: 122deg;
 
   /* 核心色票（正統 v2.16 大正煤氣燈琥珀金 × 銀山暮雪深靛） */
   --bg-base: #131922;
@@ -252,7 +254,67 @@ a {
 }
 
 /* ==========================================================================
-   App Shell & 頂部 v2.16 整合式琥珀金膠囊列（嚴格保護 iPhone 直向安全區）
+/* ==========================================================================
+   #1 Progressive Blur 漸進式頂部／底部光學景深霧化層（iOS 26 / Apple Maps 質感）
+   ========================================================================== */
+.progressive-blur-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(64px + env(safe-area-inset-top, 0px));
+  z-index: 38;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(13, 19, 29, 0.72) 0%, rgba(13, 19, 29, 0.34) 48%, transparent 100%);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.85) 38%, rgba(0, 0, 0, 0.25) 74%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.85) 38%, rgba(0, 0, 0, 0.25) 74%, transparent 100%);
+}
+
+.progressive-blur-bottom {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(max(var(--dock-bottom), env(safe-area-inset-bottom, 22px)) + var(--dock-height) + 46px);
+  z-index: 48;
+  pointer-events: none;
+  background: linear-gradient(0deg, rgba(11, 16, 25, 0.74) 0%, rgba(11, 16, 25, 0.32) 52%, transparent 100%);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.86) 36%, rgba(0, 0, 0, 0.28) 72%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.86) 36%, rgba(0, 0, 0, 0.28) 72%, transparent 100%);
+}
+
+/* ==========================================================================
+   #5 Apple Wallet 金屬卡／液態玻璃陀螺儀＆捲動流光折射 (Specular Sheen)
+   ========================================================================== */
+.now-next-card::before,
+.vintage-ticket-card::before {
+  z-index: 1;
+}
+
+.now-next-card,
+.vintage-ticket-card,
+.bottom-taisho-nav {
+  --sheen-strength: calc(0.16 * var(--card-specular));
+}
+
+.now-next-card::after {
+  background:
+    linear-gradient(180deg, rgba(255, 250, 238, calc(0.11 * var(--card-specular))) 0%, transparent 100%),
+    linear-gradient(var(--sheen-angle), transparent 24%, rgba(255, 248, 228, calc(0.15 * var(--card-specular))) 46%, rgba(226, 166, 84, calc(0.18 * var(--card-specular))) 50%, rgba(255, 248, 228, calc(0.08 * var(--card-specular))) 54%, transparent 76%);
+  background-size: 100% 100%, 240% 240%;
+  background-position: 0 0, var(--sheen-x) 50%;
+  height: 100%;
+  inset: 0;
+  border-radius: inherit;
+  transition: background-position 0.14s linear;
+}
+
+/* ==========================================================================
+   App Shell & #4 Dynamic Island 靈動琥珀金吸頂膠囊列（嚴格保護 iPhone 直向安全區）
    ========================================================================== */
 .app-shell {
   position: relative;
@@ -263,10 +325,24 @@ a {
   padding-bottom: calc(max(var(--dock-bottom), env(safe-area-inset-bottom, 24px)) + var(--dock-height) + 64px);
 }
 
+/* iOS Sheet 開啟時背後頁面自然微縮景深（不套用於 .app-shell 以確保 fixed 元件鎖定視窗） */
+.taisho-hero,
+.main-content {
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+  transform-origin: center top;
+}
+
+body.modal-open .taisho-hero,
+body.modal-open .main-content {
+  transform: scale(0.968);
+  filter: brightness(0.86);
+}
+
 .top-capsule-bar {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 40;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 4px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 6px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -278,8 +354,8 @@ a {
   overflow: hidden;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
+  min-height: 34px;
+  padding: 4px 11px;
   border-radius: var(--radius-pill);
   background: linear-gradient(180deg, rgba(28, 38, 56, var(--card-alpha-top)), rgba(13, 19, 30, var(--card-alpha-bot)));
   backdrop-filter: blur(var(--card-blur)) saturate(var(--card-sat)) brightness(var(--card-bright));
@@ -290,6 +366,7 @@ a {
   color: var(--text-main);
   min-width: 0;
   max-width: calc(100% - 82px);
+  transition: transform 0.32s cubic-bezier(0.22, 1.24, 0.36, 1), border-color 0.24s ease, box-shadow 0.26s ease, padding 0.28s var(--ease-out);
 }
 
 .top-capsule-pill::before {
@@ -300,6 +377,113 @@ a {
   border-radius: 9999px 9999px 50% 50%;
   background: linear-gradient(180deg, rgba(255, 250, 238, calc(0.16 * var(--card-specular))) 0%, transparent 100%);
   pointer-events: none;
+}
+
+.island-default-view {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.island-compact-view,
+.island-toast-view {
+  position: relative;
+  z-index: 1;
+  display: none;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.top-capsule-pill.is-island-compact {
+  padding: 4px 13px;
+  border-color: rgba(242, 198, 120, 0.56);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), 0 0 18px rgba(226, 166, 84, 0.22), var(--hairline-gold);
+}
+
+.top-capsule-pill.is-island-compact .island-default-view {
+  display: none;
+}
+
+.top-capsule-pill.is-island-compact .island-compact-view {
+  display: inline-flex;
+}
+
+.top-capsule-pill.is-island-toast {
+  padding: 4px 14px;
+  border-color: var(--amber);
+  background: linear-gradient(155deg, rgba(44, 52, 66, 0.92), rgba(16, 22, 34, 0.95));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.54), 0 0 24px rgba(226, 166, 84, 0.42), inset 0 1px 1px rgba(255, 250, 238, 0.45);
+  animation: islandPop 0.36s cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+
+.top-capsule-pill.is-island-toast .island-default-view,
+.top-capsule-pill.is-island-toast .island-compact-view {
+  display: none;
+}
+
+.top-capsule-pill.is-island-toast .island-toast-view {
+  display: inline-flex;
+}
+
+@keyframes islandPop {
+  0% { transform: scale(0.92); }
+  55% { transform: scale(1.045); }
+  100% { transform: scale(1); }
+}
+
+.island-live-dot,
+.island-toast-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 8px rgba(226, 166, 84, 0.85);
+  flex-shrink: 0;
+}
+
+.island-toast-dot {
+  background: #5EE09E;
+  box-shadow: 0 0 9px rgba(94, 224, 158, 0.85);
+}
+
+.island-compact-text {
+  font-family: var(--font-serif);
+  font-size: var(--fs-ui);
+  font-weight: 700;
+  color: var(--amber-bright);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 178px;
+}
+
+.island-up-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(226, 166, 84, 0.22);
+  border: 1px solid rgba(226, 166, 84, 0.42);
+  color: var(--amber-bright);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.island-toast-text {
+  font-size: var(--fs-ui);
+  font-weight: 700;
+  color: var(--amber-bright);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
 }
 
 .pill-trigger-chip {
@@ -344,7 +528,7 @@ a {
 
 @media (max-width: 420px) {
   .capsule-ver,
-  .top-capsule-pill .capsule-divider:nth-of-type(2) {
+  .island-default-view .capsule-divider:nth-of-type(2) {
     display: none;
   }
 }
@@ -1781,11 +1965,45 @@ a {
   gap: 10px;
 }
 
+/* #3 Flighty × Apple Wallet 活體弧線軌跡登機證／復古車票卡（側邊撕口＋發光航道＋流光折射） */
 .vintage-ticket-card {
+  position: relative;
   padding: 14px 16px;
   cursor: pointer;
   background: var(--bg-card-strong);
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(226, 166, 84, 0.22);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, calc(0.42 * var(--card-shadow-scale))), var(--hairline-gold);
+  transition: transform 0.28s cubic-bezier(0.22, 1.24, 0.36, 1), border-color 0.22s ease, box-shadow 0.26s ease;
+}
+
+.vintage-ticket-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(180deg, rgba(255, 250, 238, calc(0.10 * var(--card-specular))) 0%, transparent 26%),
+    linear-gradient(var(--sheen-angle), transparent 24%, rgba(255, 248, 228, calc(0.14 * var(--card-specular))) 46%, rgba(226, 166, 84, calc(0.18 * var(--card-specular))) 50%, rgba(255, 248, 228, calc(0.08 * var(--card-specular))) 54%, transparent 76%);
+  background-size: 100% 100%, 240% 240%;
+  background-position: 0 0, var(--sheen-x) 50%;
+  pointer-events: none;
+  z-index: 0;
+  transition: background-position 0.14s linear;
+}
+
+.vintage-ticket-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.vintage-ticket-card:hover,
+.vintage-ticket-card.expanded {
+  transform: translateY(-2px);
+  border-color: var(--amber);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52), 0 0 24px rgba(226, 166, 84, calc(0.22 * var(--card-specular))), var(--hairline-gold);
+}
+
+.vintage-ticket-card:active {
+  transform: scale(0.988);
 }
 
 .ticket-head {
@@ -1820,7 +2038,7 @@ a {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .station-col:last-child {
@@ -1849,8 +2067,8 @@ a {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  min-width: 96px;
+  gap: 2px;
+  min-width: 108px;
 }
 
 .route-dur {
@@ -1861,22 +2079,75 @@ a {
   color: var(--amber-bright);
   padding: 2px 9px;
   border-radius: var(--radius-pill);
-  background: rgba(226, 166, 84, 0.14);
-  border: 1px solid rgba(226, 166, 84, 0.30);
+  background: rgba(226, 166, 84, 0.15);
+  border: 1px solid rgba(226, 166, 84, 0.34);
   white-space: nowrap;
   text-shadow: 0 1px 3px rgba(0, 0, 0, var(--text-shadow-a));
 }
 
-.route-line {
-  width: 100%;
-  height: 1.5px;
-  background: linear-gradient(90deg, transparent, var(--amber), transparent);
+.flighty-arc-svg {
+  width: 108px;
+  height: 28px;
+  overflow: visible;
+}
+
+.flighty-arc-track {
+  fill: none;
+  stroke: rgba(226, 166, 84, 0.28);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+.flighty-arc-glow {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 36 90;
+  filter: drop-shadow(0 0 5px rgba(226, 166, 84, 0.85));
+  animation: flightyArcSweep 3.4s linear infinite;
+}
+
+@keyframes flightyArcSweep {
+  0% { stroke-dashoffset: 126; }
+  100% { stroke-dashoffset: 0; }
+}
+
+.flighty-arc-dot {
+  fill: var(--amber-bright);
+  filter: drop-shadow(0 0 6px rgba(255, 232, 184, 0.95));
+}
+
+/* 登機證側邊半圓撕口與穿孔線 */
+.ticket-tear-line {
+  position: relative;
+  height: 1px;
+  margin: 12px 0 10px;
+  border-top: 1px dashed rgba(226, 166, 84, 0.30);
+}
+
+.ticket-tear-line::before,
+.ticket-tear-line::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(11, 16, 25, 0.92);
+  border: 1px solid var(--border-brass);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
+}
+
+.ticket-tear-line::before {
+  left: -23px;
+}
+
+.ticket-tear-line::after {
+  right: -23px;
 }
 
 .ticket-foot {
-  margin-top: 11px;
-  padding-top: 9px;
-  border-top: 1px dashed rgba(226, 166, 84, 0.26);
   font-size: var(--fs-body);
   line-height: 1.48;
   color: var(--text-sub);
@@ -2338,21 +2609,21 @@ a {
   isolation: isolate;
 }
 
-/* 液態玻璃外框上方曲面高光折射層 */
+/* 液態玻璃外框上方曲面高光折射層 ＋ 陀螺儀／捲動流光 */
 .bottom-taisho-nav::before {
   content: "";
   position: absolute;
   inset: 0 8px auto 8px;
-  height: 52%;
+  height: 58%;
   border-radius: 9999px 9999px 50% 50%;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 252, 245, calc(0.22 * var(--dock-specular))) 0%,
-    rgba(255, 250, 240, calc(0.06 * var(--dock-specular))) 58%,
-    transparent 100%
-  );
+  background:
+    linear-gradient(180deg, rgba(255, 252, 245, calc(0.22 * var(--dock-specular))) 0%, rgba(255, 250, 240, calc(0.06 * var(--dock-specular))) 58%, transparent 100%),
+    linear-gradient(var(--sheen-angle), transparent 22%, rgba(255, 248, 232, calc(0.20 * var(--dock-specular))) 48%, rgba(var(--dock-glow-r), var(--dock-glow-g), var(--dock-glow-b), calc(0.18 * var(--dock-specular))) 52%, transparent 76%);
+  background-size: 100% 100%, 240% 240%;
+  background-position: 0 0, var(--sheen-x) 50%;
   pointer-events: none;
   z-index: 0;
+  transition: background-position 0.14s linear;
 }
 
 /* 底部暖金折射漫反射邊緣 */
@@ -2462,7 +2733,7 @@ a {
 }
 
 /* ==========================================================================
-   Modals 全站液態玻璃彈窗（記帳、天氣、換匯、新增名單、行程、票券、指差卡全面可於控制台微調）
+   #2 iOS 原生單手下拉液態玻璃抽屜彈窗 (Draggable Bottom Sheet)
    ========================================================================== */
 .modal-backdrop {
   position: fixed;
@@ -2472,9 +2743,15 @@ a {
   backdrop-filter: blur(var(--backdrop-blur)) saturate(140%);
   -webkit-backdrop-filter: blur(var(--backdrop-blur)) saturate(140%);
   display: none;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  padding: calc(18px + env(safe-area-inset-top, 0px)) 14px calc(28px + env(safe-area-inset-bottom, 0px));
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 0 0;
+  transition: background-color 0.2s ease;
+}
+
+.modal-backdrop#modal-confirm {
+  align-items: center;
+  padding: 18px 14px;
 }
 
 .modal-backdrop.open {
@@ -2484,12 +2761,12 @@ a {
 .modal-sheet {
   position: relative;
   width: 100%;
-  max-width: 440px;
-  max-height: 88dvh;
+  max-width: 500px;
+  max-height: 86dvh;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 18px 18px 20px;
-  border-radius: var(--modal-radius);
+  padding: 10px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--modal-radius) var(--modal-radius) 0 0;
   background: linear-gradient(
     158deg,
     rgba(30, 42, 62, var(--modal-alpha-top)) 0%,
@@ -2498,13 +2775,51 @@ a {
   backdrop-filter: blur(var(--modal-blur)) saturate(var(--modal-sat)) brightness(var(--modal-bright));
   -webkit-backdrop-filter: blur(var(--modal-blur)) saturate(var(--modal-sat)) brightness(var(--modal-bright));
   border: 1px solid rgba(255, 238, 206, calc(0.16 + 0.18 * var(--modal-specular)));
+  border-bottom: none;
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, calc(0.62 * var(--card-shadow-scale))),
+    0 -14px 48px rgba(0, 0, 0, calc(0.62 * var(--card-shadow-scale))),
     0 0 32px rgba(226, 166, 84, calc(0.18 * var(--modal-specular))),
-    inset 0 1.5px 1px rgba(255, 250, 238, calc(0.42 * var(--modal-specular))),
-    inset 0 -1px 1.2px rgba(226, 166, 84, calc(0.20 * var(--modal-specular)));
-  animation: modalPop 0.2s var(--ease-out);
+    inset 0 1.5px 1px rgba(255, 250, 238, calc(0.42 * var(--modal-specular)));
+  animation: sheetSlideUp 0.34s cubic-bezier(0.22, 1.12, 0.36, 1);
   isolation: isolate;
+  will-change: transform;
+}
+
+.modal-backdrop#modal-confirm .modal-sheet {
+  max-width: 350px;
+  border-radius: var(--modal-radius);
+  border-bottom: 1px solid rgba(255, 238, 206, calc(0.16 + 0.18 * var(--modal-specular)));
+  padding: 18px 18px 20px;
+  animation: modalPop 0.2s var(--ease-out);
+}
+
+.modal-sheet.is-sheet-snapping {
+  transition: transform 0.30s cubic-bezier(0.22, 1.18, 0.36, 1);
+}
+
+.modal-sheet.is-sheet-dismissing {
+  transition: transform 0.20s cubic-bezier(0.4, 0, 1, 1);
+}
+
+.sheet-grabber-zone {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2px 0 10px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.sheet-grabber-zone:active {
+  cursor: grabbing;
+}
+
+.sheet-grabber {
+  width: 40px;
+  height: 4.5px;
+  border-radius: 9999px;
+  background: rgba(255, 238, 206, 0.38);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 
 .modal-sheet::before {
@@ -2521,6 +2836,11 @@ a {
 .modal-sheet > * {
   position: relative;
   z-index: 1;
+}
+
+@keyframes sheetSlideUp {
+  from { transform: translate3d(0, 100%, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 
 @keyframes modalPop {
@@ -3195,8 +3515,38 @@ a {
     display: none;
   }
 
+  .progressive-blur-bottom {
+    display: none;
+  }
+
   body.studio-preview-dock .bottom-taisho-nav {
     display: grid;
+  }
+
+  body.studio-preview-dock .progressive-blur-bottom {
+    display: block;
+  }
+
+  .island-compact-text,
+  .island-toast-text {
+    max-width: 280px;
+  }
+
+  .modal-backdrop {
+    align-items: center;
+    padding: 18px 14px;
+  }
+
+  .modal-sheet {
+    max-width: 440px;
+    border-radius: var(--modal-radius);
+    border-bottom: 1px solid rgba(255, 238, 206, calc(0.16 + 0.18 * var(--modal-specular)));
+    padding: 18px 18px 20px;
+    animation: modalPop 0.2s var(--ease-out);
+  }
+
+  .sheet-grabber-zone {
+    display: none;
   }
 
   .wallet-fab {

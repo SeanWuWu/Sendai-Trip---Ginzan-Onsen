@@ -66,11 +66,36 @@
     return Math.round(Number(n) || 0).toLocaleString('en-US');
   }
 
-  // ==================== Toast & Modal Helpers ====================
+  // ==================== Toast (#4 Dynamic Island 靈動提示) & Modal (#2 Draggable Bottom Sheet) ====================
   const toastEl = document.getElementById('app-toast');
+  const islandPill = document.getElementById('top-capsule-pill');
+  const islandCompactText = document.getElementById('island-compact-text');
+  const islandToastText = document.getElementById('island-toast-text');
   let toastTimer = null;
+  let islandToastTimer = null;
+  let activeTabName = 'itinerary';
+
+  function syncIslandScrollState() {
+    if (!islandPill) return;
+    if (islandPill.classList.contains('is-island-toast')) return;
+    const isScrolled = window.scrollY >= 72;
+    islandPill.classList.toggle('is-island-compact', isScrolled);
+  }
 
   function showToast(msg) {
+    const modalOpen = document.body.classList.contains('modal-open');
+    const studioOpen = document.getElementById('glass-studio-panel')?.classList.contains('open');
+    if (islandPill && islandToastText && !modalOpen && !studioOpen) {
+      islandToastText.textContent = msg;
+      islandPill.classList.remove('is-island-compact');
+      islandPill.classList.add('is-island-toast');
+      clearTimeout(islandToastTimer);
+      islandToastTimer = setTimeout(() => {
+        islandPill.classList.remove('is-island-toast');
+        syncIslandScrollState();
+      }, 2350);
+      return;
+    }
     if (!toastEl) return;
     toastEl.textContent = msg;
     toastEl.classList.add('show');
@@ -82,9 +107,20 @@
     document.body.classList.toggle('modal-open', !!document.querySelector('.modal-backdrop.open'));
   }
 
+  function resetSheetStyles(backdrop) {
+    if (!backdrop) return;
+    backdrop.style.background = '';
+    const sheet = backdrop.querySelector('.modal-sheet');
+    if (sheet) {
+      sheet.classList.remove('is-sheet-snapping', 'is-sheet-dismissing');
+      sheet.style.transform = '';
+    }
+  }
+
   function openModal(id) {
     const el = document.getElementById(id);
     if (!el) return;
+    resetSheetStyles(el);
     el.classList.add('open');
     el.setAttribute('aria-hidden', 'false');
     syncBodyLock();
@@ -95,6 +131,7 @@
     if (!el) return;
     el.classList.remove('open');
     el.setAttribute('aria-hidden', 'true');
+    resetSheetStyles(el);
     if (id === 'modal-phrase' || id === 'modal-driver') stopSpeech();
     syncBodyLock();
   }
@@ -103,6 +140,7 @@
     document.querySelectorAll('.modal-backdrop.open').forEach((m) => {
       m.classList.remove('open');
       m.setAttribute('aria-hidden', 'true');
+      resetSheetStyles(m);
     });
     stopSpeech();
     syncBodyLock();
@@ -120,6 +158,110 @@
       if (e.target === backdrop) closeModal(backdrop.id);
     });
   });
+
+  // #2 Draggable Bottom Sheet：自動注入 iOS 底部抽屜拖曳手把並支援手機下滑收合
+  (function initDraggableSheets() {
+    document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+      if (backdrop.id === 'modal-confirm') return;
+      const sheet = backdrop.querySelector('.modal-sheet');
+      if (!sheet) return;
+      if (!sheet.querySelector('.sheet-grabber-zone')) {
+        const grab = document.createElement('div');
+        grab.className = 'sheet-grabber-zone';
+        grab.setAttribute('aria-hidden', 'true');
+        grab.innerHTML = '<span class="sheet-grabber"></span>';
+        sheet.insertBefore(grab, sheet.firstChild);
+      }
+
+      let active = false;
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let startT = 0;
+      let lastDy = 0;
+
+      function canStartDrag(target) {
+        if (window.innerWidth >= 900) return false;
+        if (!backdrop.classList.contains('open')) return false;
+        if (target.closest('input, textarea, select, button, a')) {
+          return !!target.closest('.sheet-grabber-zone');
+        }
+        return !!target.closest('.sheet-grabber-zone, .modal-head') || sheet.scrollTop <= 1;
+      }
+
+      function onStart(x, y, target) {
+        if (!canStartDrag(target)) return;
+        active = true;
+        dragging = false;
+        startX = x;
+        startY = y;
+        startT = Date.now();
+        lastDy = 0;
+        sheet.classList.remove('is-sheet-snapping', 'is-sheet-dismissing');
+      }
+
+      function onMove(x, y, e) {
+        if (!active) return;
+        const dx = x - startX;
+        const dy = y - startY;
+        if (!dragging) {
+          if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
+          if (dy <= 0 || Math.abs(dx) > dy * 0.9) {
+            active = false;
+            return;
+          }
+          dragging = true;
+        }
+        if (e && e.cancelable) e.preventDefault();
+        lastDy = Math.max(0, dy);
+        sheet.style.transform = `translate3d(0, ${lastDy.toFixed(1)}px, 0)`;
+        const baseDim = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--backdrop-dim')) || 0.56;
+        const ratio = Math.max(0, 1 - lastDy / 340);
+        backdrop.style.background = `rgba(6, 10, 18, ${(baseDim * ratio).toFixed(3)})`;
+      }
+
+      function onEnd() {
+        if (!active) return;
+        const wasDragging = dragging;
+        active = false;
+        dragging = false;
+        if (!wasDragging) return;
+        const elapsed = Math.max(16, Date.now() - startT);
+        const velocity = lastDy / elapsed;
+        if (lastDy >= 88 || velocity >= 0.55) {
+          haptic(6);
+          sheet.classList.add('is-sheet-dismissing');
+          sheet.style.transform = 'translate3d(0, 105%, 0)';
+          backdrop.style.background = 'rgba(6, 10, 18, 0)';
+          setTimeout(() => closeModal(backdrop.id), 190);
+        } else {
+          sheet.classList.add('is-sheet-snapping');
+          sheet.style.transform = 'translate3d(0, 0, 0)';
+          backdrop.style.background = '';
+          setTimeout(() => sheet.classList.remove('is-sheet-snapping'), 300);
+        }
+      }
+
+      sheet.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        onStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
+      }, { passive: true });
+      sheet.addEventListener('touchmove', (e) => {
+        if (!active || e.touches.length !== 1) return;
+        onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+      }, { passive: false });
+      sheet.addEventListener('touchend', onEnd, { passive: true });
+      sheet.addEventListener('touchcancel', onEnd, { passive: true });
+
+      sheet.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        if (!e.target.closest('.sheet-grabber-zone, .modal-head')) return;
+        onStart(e.clientX, e.clientY, e.target);
+      });
+      window.addEventListener('mousemove', (e) => { if (active) onMove(e.clientX, e.clientY, e); });
+      window.addEventListener('mouseup', onEnd);
+    });
+  })();
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeAllModals();
@@ -513,12 +655,46 @@
     rafId = requestAnimationFrame(tick);
   })();
 
-  // ==================== Navigation (4 Main Tabs + Pocket 4 Sub-Tabs) ====================
+  // ==================== Navigation (4 Main Tabs + Pocket 4 Sub-Tabs) & #4 Dynamic Island ====================
   const walletFab = document.getElementById('btn-wallet-fab');
   const bottomTaishoNav = document.getElementById('bottom-taisho-nav');
   const TAB_ORDER = ['itinerary', 'places', 'wallet', 'pocket'];
 
+  function updateIslandContext() {
+    if (!islandCompactText) return;
+    if (activeTabName === 'itinerary') {
+      const d = (Array.isArray(tripDays) && tripDays[currentDay]) ? tripDays[currentDay] : null;
+      const dayTag = d?.shortLabel || d?.label || `D${currentDay + 1}`;
+      const shortTitle = (d?.themeTitle || d?.title || '行程散策').split(/[・·／/]/)[0].trim();
+      islandCompactText.textContent = `${dayTag} · ${shortTitle}`;
+    } else if (activeTabName === 'places') {
+      const cnt = typeof getAllPlaces === 'function' ? getAllPlaces().length : 0;
+      islandCompactText.textContent = `探店 · ${cnt} 處口袋名單`;
+    } else if (activeTabName === 'wallet') {
+      const sumTwd = (Array.isArray(allExpenses) ? allExpenses : []).reduce((acc, ex) => acc + expenseToTwd(ex), 0);
+      islandCompactText.textContent = `旅費 · NT$ ${formatNum(sumTwd)}`;
+    } else {
+      islandCompactText.textContent = '票券 · 隨身旅宿手冊';
+    }
+  }
+
+  let islandScrollTicking = false;
+  window.addEventListener('scroll', () => {
+    if (islandScrollTicking) return;
+    islandScrollTicking = true;
+    requestAnimationFrame(() => {
+      islandScrollTicking = false;
+      syncIslandScrollState();
+    });
+  }, { passive: true });
+
+  document.getElementById('btn-island-top')?.addEventListener('click', () => {
+    haptic(6);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
   function switchTab(tabName) {
+    activeTabName = tabName;
     document.querySelectorAll('.tab-pane').forEach((p) => {
       p.classList.toggle('active', p.id === `pane-${tabName}`);
     });
@@ -530,7 +706,9 @@
       bottomTaishoNav.style.setProperty('--active-idx', String(nextIdx));
     }
     if (walletFab) walletFab.classList.toggle('visible', tabName === 'wallet');
+    updateIslandContext();
     window.scrollTo(0, 0);
+    syncIslandScrollState();
   }
 
   document.querySelectorAll('.taisho-nav-tab, .desktop-nav-btn').forEach((btn) => {
@@ -913,6 +1091,7 @@
     });
 
     renderTimeline(dir);
+    updateIslandContext();
 
     if (dir !== 0) {
       const bar = document.querySelector('#timeline-swipe-stage .day-chapter-bar');
@@ -1367,6 +1546,7 @@
         </article>
       `;
     }).join('');
+    if (activeTabName === 'places') updateIslandContext();
   }
 
   document.querySelectorAll('#places-filter-bar .filter-chip').forEach((btn) => {
@@ -1623,6 +1803,7 @@
 
     if (!filtered.length) {
       listBox.innerHTML = '<div class="taisho-card" style="padding:22px;text-align:center;color:var(--text-sub);">目前沒有符合條件的消費明細</div>';
+      if (activeTabName === 'wallet') updateIslandContext();
       return;
     }
 
@@ -1656,6 +1837,7 @@
         </article>
       `;
     }).join('');
+    if (activeTabName === 'wallet') updateIslandContext();
   }
 
   document.getElementById('wallet-daily-strip')?.addEventListener('click', (e) => {
@@ -1832,7 +2014,13 @@
       box.innerHTML = '<div class="taisho-card" style="padding:20px;text-align:center;color:var(--text-sub);">尚無票券憑證</div>';
       return;
     }
-    box.innerHTML = allTickets.map((t, idx) => `
+    box.innerHTML = allTickets.map((t, idx) => {
+      const joined = `${t.title || ''} ${t.code || ''}`;
+      const isFlight = /航空|JX|飛行|機場|TPE|SDJ|FLIGHT|班機/i.test(joined);
+      const vehicleSvg = isFlight
+        ? '<path d="M54 3.5l1.6 4.1 4.2 1.1-4.2 1.1-1.6 4.1-1.6-4.1-4.2-1.1 4.2-1.1z" fill="var(--amber-bright)" opacity="0.95"/>'
+        : '<rect x="50" y="5.5" width="8" height="4.8" rx="2.2" fill="var(--amber-bright)"/><line x1="51.8" y1="7.9" x2="56.2" y2="7.9" stroke="#141A24" stroke-width="1.2"/>';
+      return `
       <article class="taisho-card vintage-ticket-card" data-tkt-idx="${idx}">
         <div class="ticket-head">
           <span class="ticket-title">${escHtml(t.title)}</span>
@@ -1844,14 +2032,21 @@
             <div class="station-time">${escHtml(t.fromTime || '')}</div>
           </div>
           <div class="route-mid">
-            <span class="route-dur">${escHtml(t.duration || '直達')}</span>
-            <div class="route-line"></div>
+            <span class="route-dur">${isFlight ? '✈ ' : '🚄 '}${escHtml(t.duration || '直達')}</span>
+            <svg class="flighty-arc-svg" viewBox="0 0 108 28" aria-hidden="true">
+              <path class="flighty-arc-track" d="M 8 23 Q 54 1 100 23"/>
+              <path class="flighty-arc-glow" d="M 8 23 Q 54 1 100 23"/>
+              <circle class="flighty-arc-dot" cx="8" cy="23" r="2.6"/>
+              <circle class="flighty-arc-dot" cx="100" cy="23" r="2.6"/>
+              ${vehicleSvg}
+            </svg>
           </div>
           <div class="station-col">
             <div class="station-city">${escHtml(t.toCity || '抵達')}</div>
             <div class="station-time">${escHtml(t.toTime || '')}</div>
           </div>
         </div>
+        <div class="ticket-tear-line" aria-hidden="true"></div>
         ${t.footNote ? `<div class="ticket-foot">${escHtml(t.footNote)}</div>` : ''}
         <div class="ticket-actions">
           <span style="font-size:11px;color:var(--amber);font-family:var(--font-mono);">修改或刪除此張票券</span>
@@ -1861,7 +2056,8 @@
           </div>
         </div>
       </article>
-    `).join('');
+    `;
+    }).join('');
   }
 
   document.getElementById('tickets-list')?.addEventListener('click', (e) => {
@@ -2747,6 +2943,92 @@
     });
   })();
 
+  // ==================== #5 Apple Wallet Specular Sheen 動態流光折射 ====================
+  (function initSpecularSheen() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const root = document.documentElement;
+    let rafPending = false;
+    let targetX = 24;
+    let targetAngle = 122;
+    let gyroActive = false;
+
+    function flushSheen() {
+      rafPending = false;
+      root.style.setProperty('--sheen-x', `${targetX.toFixed(1)}%`);
+      root.style.setProperty('--sheen-angle', `${targetAngle.toFixed(1)}deg`);
+    }
+
+    function scheduleSheen(xPct, angleDeg) {
+      targetX = Math.max(8, Math.min(92, xPct));
+      targetAngle = Math.max(112, Math.min(136, angleDeg));
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(flushSheen);
+      }
+    }
+
+    // 捲動連動流光折射（手機不開陀螺儀也自然流動）
+    window.addEventListener('scroll', () => {
+      if (gyroActive) return;
+      const maxScroll = Math.max(360, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      scheduleSheen(14 + ratio * 74, 114 + ratio * 20);
+    }, { passive: true });
+
+    // 滑鼠／觸控指標微幅流光跟隨
+    window.addEventListener('pointermove', (e) => {
+      if (gyroActive || e.pointerType === 'touch') return;
+      const rx = e.clientX / Math.max(1, window.innerWidth);
+      const ry = e.clientY / Math.max(1, window.innerHeight);
+      scheduleSheen(12 + rx * 76, 114 + ry * 20);
+    }, { passive: true });
+
+    function bindGyroListener() {
+      if (gyroActive) return;
+      window.addEventListener('deviceorientation', (ev) => {
+        if (typeof ev.gamma !== 'number' && typeof ev.beta !== 'number') return;
+        gyroActive = true;
+        const gamma = Math.max(-35, Math.min(35, ev.gamma || 0));
+        const beta = Math.max(-30, Math.min(60, (ev.beta || 30) - 30));
+        const xPct = 50 + (gamma / 35) * 40;
+        const angleDeg = 124 + (beta / 45) * 11;
+        scheduleSheen(xPct, angleDeg);
+      }, { passive: true });
+    }
+
+    // 非 iOS 裝置（無需授權）自動掛載陀螺儀；iPhone Safari 透過按鈕授權
+    if (typeof window.DeviceOrientationEvent !== 'undefined' && typeof window.DeviceOrientationEvent.requestPermission !== 'function') {
+      bindGyroListener();
+    }
+
+    const gyroBtn = document.getElementById('btn-gs-gyro');
+    gyroBtn?.addEventListener('click', async () => {
+      haptic(6);
+      if (typeof window.DeviceOrientationEvent === 'undefined') {
+        showToast('此瀏覽器不支援陀螺儀，已自動改用捲動流光折射');
+        return;
+      }
+      if (typeof window.DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          const res = await window.DeviceOrientationEvent.requestPermission();
+          if (res === 'granted') {
+            bindGyroListener();
+            gyroBtn.textContent = '✓ 已啟用手機陀螺儀流光';
+            showToast('✓ 已啟用手機陀螺儀流光折射');
+          } else {
+            showToast('未授權陀螺儀，將持續使用捲動流光折射');
+          }
+        } catch (_) {
+          showToast('此環境無法請求陀螺儀權限，已維持捲動流光');
+        }
+      } else {
+        bindGyroListener();
+        gyroBtn.textContent = '✓ 陀螺儀／捲動流光運作中';
+        showToast('✓ 已啟用陀螺儀與捲動動態流光折射');
+      }
+    });
+  })();
+
   // ==================== Boot ====================
   function renderAll() {
     updateNowNext();
@@ -2771,6 +3053,7 @@
   applyGlassState(false, true);
   renderAll();
   selectDay(currentDay);
+  syncIslandScrollState();
   setInterval(updateNowNext, 30000);
   fetchLiveFxRate(false);
   pullFromCloud(false, true);

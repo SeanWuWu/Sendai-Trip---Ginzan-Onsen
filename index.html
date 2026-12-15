@@ -32,29 +32,49 @@
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
   <div class="app-shell">
-    <!-- 頂部 v2.16 整合式琥珀金膠囊列（天氣｜匯率｜版號）＋ 最右側純同步 LED 燈 -->
+    <!-- iOS 26 Progressive Blur 漸進式頂部／底部光學景深霧化層（置於 .app-shell 內確保 z-index 低於頂部膠囊與底部玻璃列） -->
+    <div class="progressive-blur-top" aria-hidden="true"></div>
+    <div class="progressive-blur-bottom" aria-hidden="true"></div>
+
+    <!-- 頂部 Dynamic Island 靈動琥珀金膠囊列（天氣｜匯率｜版號 ＋ 捲動吸頂導覽 ＋ 通知變形） -->
     <header class="top-capsule-bar">
-      <div class="top-capsule-pill">
-        <button type="button" id="btn-open-wx" class="pill-trigger-chip" title="點擊查看 5 日天氣預報" aria-label="查看 5 日天氣預報">
-          <!-- 和洋立體：天氣圖示 -->
-          <svg class="taisho-svg-icon" viewBox="0 0 24 24">
-            <circle cx="8.5" cy="8.5" r="3.5" fill="rgba(226,166,84,0.28)"/>
-            <path d="M8.5 2v2M2 8.5h2M4 4l1.5 1.5"/>
-            <path d="M11 19.5h7a3.5 3.5 0 0 0 .5-6.95 4.5 4.5 0 0 0-8.5-1A3 3 0 0 0 11 19.5Z" fill="rgba(226,166,84,0.2)"/>
-          </svg>
-          <span>銀山</span>
-          <span class="capsule-badge" id="pill-weather-temp">-1°C</span>
+      <div class="top-capsule-pill" id="top-capsule-pill">
+        <!-- 狀態 A：預設天氣與匯率膠囊 -->
+        <div class="island-default-view">
+          <button type="button" id="btn-open-wx" class="pill-trigger-chip" title="點擊查看 5 日天氣預報" aria-label="查看 5 日天氣預報">
+            <!-- 和洋立體：天氣圖示 -->
+            <svg class="taisho-svg-icon" viewBox="0 0 24 24">
+              <circle cx="8.5" cy="8.5" r="3.5" fill="rgba(226,166,84,0.28)"/>
+              <path d="M8.5 2v2M2 8.5h2M4 4l1.5 1.5"/>
+              <path d="M11 19.5h7a3.5 3.5 0 0 0 .5-6.95 4.5 4.5 0 0 0-8.5-1A3 3 0 0 0 11 19.5Z" fill="rgba(226,166,84,0.2)"/>
+            </svg>
+            <span>銀山</span>
+            <span class="capsule-badge" id="pill-weather-temp">-1°C</span>
+          </button>
+
+          <span class="capsule-divider" aria-hidden="true"></span>
+
+          <button type="button" id="btn-open-fx" class="pill-trigger-chip" title="點擊開啟日圓台幣即時換匯計算機" aria-label="開啟日圓台幣即時換匯">
+            <span>¥100≈</span>
+            <span class="capsule-badge" id="pill-fx-rate">NT$21.5</span>
+          </button>
+
+          <span class="capsule-divider" aria-hidden="true"></span>
+          <span class="capsule-ver">v3.1</span>
+        </div>
+
+        <!-- 狀態 B：向下捲動自動收合的靈動情境島（點一下平滑回頂部） -->
+        <button type="button" class="island-compact-view" id="btn-island-top" title="點擊返回頂部" aria-label="返回頂部">
+          <span class="island-live-dot" aria-hidden="true"></span>
+          <span class="island-compact-text" id="island-compact-text">D1 · 抵達杜之都</span>
+          <span class="island-up-arrow" aria-hidden="true">↑</span>
         </button>
 
-        <span class="capsule-divider" aria-hidden="true"></span>
-
-        <button type="button" id="btn-open-fx" class="pill-trigger-chip" title="點擊開啟日圓台幣即時換匯計算機" aria-label="開啟日圓台幣即時換匯">
-          <span>¥100≈</span>
-          <span class="capsule-badge" id="pill-fx-rate">NT$21.5</span>
-        </button>
-
-        <span class="capsule-divider" aria-hidden="true"></span>
-        <span class="capsule-ver">v3.1</span>
+        <!-- 狀態 C：靈動通知變形提示 -->
+        <div class="island-toast-view" id="island-toast-view" aria-live="polite">
+          <span class="island-toast-dot" aria-hidden="true"></span>
+          <span class="island-toast-text" id="island-toast-text"></span>
+        </div>
       </div>
 
       <!-- 桌機版頂部 4 主分頁導覽 -->
@@ -1062,6 +1082,7 @@
         <div class="gs-row"><div class="gs-row-head"><span class="gs-label">前景雪花濃度（0% 關閉）</span><span class="gs-val" id="val-snowOpacity">100%</span></div><input type="range" class="gs-range" id="ctl-snowOpacity" min="0" max="1.5" step="0.05" value="1.00" /></div>
         <div class="gs-row"><div class="gs-row-head"><span class="gs-label">前景雪花飄落速度</span><span class="gs-val" id="val-snowSpeed">100%</span></div><input type="range" class="gs-range" id="ctl-snowSpeed" min="0.3" max="2.0" step="0.1" value="1.0" /></div>
         <div class="gs-row"><div class="gs-row-head"><span class="gs-label">全站字體比例微縮放</span><span class="gs-val" id="val-fontScale">100%</span></div><input type="range" class="gs-range" id="ctl-fontScale" min="0.90" max="1.12" step="0.02" value="1.00" /></div>
+        <button type="button" class="gs-mini-btn" id="btn-gs-gyro" style="width:100%;margin-top:4px;padding:7px 10px;">✨ 啟用 iPhone 陀螺儀流光折射（傾斜手機即時反光）</button>
       </div>
 
       <div class="gs-export-box" id="gs-export-box">
