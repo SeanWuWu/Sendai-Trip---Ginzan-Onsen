@@ -77,10 +77,16 @@
         </button>
       </nav>
 
-      <!-- 最右側純燈號同步按鈕 -->
-      <button type="button" class="sync-dot-btn" id="btn-top-sync" title="雲端同步狀態（點擊立即同步）" aria-label="立即同步雲端資料">
-        <span class="cloud-led is-idle" id="top-cloud-led"></span>
-      </button>
+      <!-- 最右側：液態玻璃調校按鈕 ＋ 雲端同步 LED 燈 -->
+      <div class="top-right-tools">
+        <button type="button" class="studio-icon-btn" id="btn-toggle-studio" title="開啟／收合液態玻璃細節調校控制台" aria-label="液態玻璃細節調校">
+          <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2.2" fill="currentColor"/></svg>
+          <span class="studio-btn-label">玻璃調校</span>
+        </button>
+        <button type="button" class="sync-dot-btn" id="btn-top-sync" title="雲端同步狀態（點擊立即同步）" aria-label="立即同步雲端資料">
+          <span class="cloud-led is-idle" id="top-cloud-led"></span>
+        </button>
+      </div>
     </header>
 
     <!-- 頁首大正詩意大標（緊湊雙欄排版：左側大標、右側路線摘要） -->
@@ -426,6 +432,10 @@
             </div>
             <button type="button" class="btn-brass-secondary" id="btn-share-gas" style="width:100%;margin-top:9px;display:none;">
               複製「雙人免設定自動同步連結」傳給另一半
+            </button>
+            <button type="button" class="btn-brass-secondary" id="btn-open-studio-cloud" style="width:100%;margin-top:9px;">
+              <svg class="taisho-svg-icon" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2.2" fill="currentColor"/></svg>
+              <span>開啟「液態玻璃細節調校控制台」（自動儲存並雲端同步）</span>
             </button>
           </div>
         </div>
@@ -959,6 +969,114 @@
       </div>
     </div>
   </div>
+
+  <!-- 🎛 內建 Pro 液態玻璃細節調校控制台（本機自動記憶＋Google試算表雲端同步，可即時調校含彈窗在內共 34 項細節） -->
+  <aside class="glass-studio-panel" id="glass-studio-panel" aria-label="液態玻璃細節調校控制台">
+    <div class="gs-header">
+      <div class="gs-title">
+        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg>
+        <span>液態玻璃調校台</span>
+      </div>
+      <div class="gs-head-actions">
+        <button type="button" class="gs-mini-btn" id="btn-gs-pos" title="切換控制台靠頂或靠底，避免擋住正在看的區塊">移至底部</button>
+        <button type="button" class="gs-mini-btn" id="btn-gs-peek" title="按住暫時透明檢視全畫面">按住透視</button>
+        <button type="button" class="gs-mini-btn" id="btn-gs-close">收合</button>
+      </div>
+    </div>
+
+    <div class="gs-readability-bar">
+      <span style="color:var(--text-sub);">閱讀安全評估</span>
+      <span class="gs-read-badge good" id="gs-read-badge">清晰度：極佳 ✓</span>
+    </div>
+
+    <div class="gs-tabs" id="gs-tabs">
+      <button type="button" class="gs-tab active" data-gstab="dock">底部玻璃</button>
+      <button type="button" class="gs-tab" data-gstab="cards">卡片方塊</button>
+      <button type="button" class="gs-tab" data-gstab="modals">彈出視窗</button>
+      <button type="button" class="gs-tab" data-gstab="bg">背景氛圍</button>
+    </div>
+
+    <div class="gs-body">
+      <div class="gs-presets" id="gs-presets">
+        <button type="button" class="gs-preset active" data-preset="customDefault">我的定案（預設）</button>
+        <button type="button" class="gs-preset" data-preset="lantern">琉璃微醺</button>
+        <button type="button" class="gs-preset" data-preset="iosCrystal">iOS 冰晶</button>
+        <button type="button" class="gs-preset" data-preset="highContrast">深邃護眼</button>
+      </div>
+
+      <!-- Tab 1: 底部玻璃列 (11 項) -->
+      <div class="gs-pane active" id="gspane-dock">
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">透明度／深淺</span><span class="gs-val" id="val-dockAlpha">80%</span></div><input type="range" class="gs-range" id="ctl-dockAlpha" min="0.10" max="0.95" step="0.01" value="0.80" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">上下漸層深度差</span><span class="gs-val" id="val-dockGradDepth">12%</span></div><input type="range" class="gs-range" id="ctl-dockGradDepth" min="0" max="0.30" step="0.02" value="0.12" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">毛玻璃模糊度</span><span class="gs-val" id="val-dockBlur">41px</span></div><input type="range" class="gs-range" id="ctl-dockBlur" min="0" max="56" step="1" value="41" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">透光色彩增豔度</span><span class="gs-val" id="val-dockSat">255%</span></div><input type="range" class="gs-range" id="ctl-dockSat" min="100" max="320" step="5" value="255" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">外框亮光／高光折射</span><span class="gs-val" id="val-dockSpecular">120%</span></div><input type="range" class="gs-range" id="ctl-dockSpecular" min="0" max="2.0" step="0.05" value="1.20" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">選中水滴發光強度</span><span class="gs-val" id="val-dockDroplet">70%</span></div><input type="range" class="gs-range" id="ctl-dockDroplet" min="0" max="2.0" step="0.05" value="0.70" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">水滴光暈色調（冰晶 ↔ 暖金）</span><span class="gs-val" id="val-dockGlowTint">100%</span></div><input type="range" class="gs-range" id="ctl-dockGlowTint" min="0" max="100" step="5" value="100" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">按鈕高度</span><span class="gs-val" id="val-dockHeight">50px</span></div><input type="range" class="gs-range" id="ctl-dockHeight" min="40" max="64" step="1" value="50" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">圖示大小</span><span class="gs-val" id="val-dockIconSize">20px</span></div><input type="range" class="gs-range" id="ctl-dockIconSize" min="16" max="28" step="1" value="20" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">底部列寬度比例</span><span class="gs-val" id="val-dockWidthPct">81%</span></div><input type="range" class="gs-range" id="ctl-dockWidthPct" min="68" max="96" step="1" value="81" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">距離螢幕底緣</span><span class="gs-val" id="val-dockBottom">22px</span></div><input type="range" class="gs-range" id="ctl-dockBottom" min="8" max="38" step="1" value="22" /></div>
+      </div>
+
+      <!-- Tab 2: 上方全方塊卡片 (9 項) -->
+      <div class="gs-pane" id="gspane-cards">
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">卡片不透明度（越低越透）</span><span class="gs-val" id="val-cardAlpha">72%</span></div><input type="range" class="gs-range" id="ctl-cardAlpha" min="0.20" max="0.92" step="0.01" value="0.72" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">卡片毛玻璃模糊度</span><span class="gs-val" id="val-cardBlur">26px</span></div><input type="range" class="gs-range" id="ctl-cardBlur" min="0" max="44" step="1" value="26" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">邊緣亮光／曲面高光</span><span class="gs-val" id="val-cardSpecular">80%</span></div><input type="range" class="gs-range" id="ctl-cardSpecular" min="0" max="1.8" step="0.05" value="0.80" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">卡片背景增豔度</span><span class="gs-val" id="val-cardSat">180%</span></div><input type="range" class="gs-range" id="ctl-cardSat" min="100" max="260" step="5" value="180" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">卡片圓角大小</span><span class="gs-val" id="val-cardRadius">12px</span></div><input type="range" class="gs-range" id="ctl-cardRadius" min="6" max="28" step="1" value="12" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">外框細線顯眼度</span><span class="gs-val" id="val-cardBorderAlpha">34%</span></div><input type="range" class="gs-range" id="ctl-cardBorderAlpha" min="0" max="0.80" step="0.02" value="0.34" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">卡片立體陰影深度</span><span class="gs-val" id="val-cardShadow">100%</span></div><input type="range" class="gs-range" id="ctl-cardShadow" min="0" max="1.6" step="0.05" value="1.00" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">卡片內距緊湊度</span><span class="gs-val" id="val-cardPadScale">100%</span></div><input type="range" class="gs-range" id="ctl-cardPadScale" min="0.75" max="1.25" step="0.05" value="1.00" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">文字對比陰影強度</span><span class="gs-val" id="val-textShadow">66%</span></div><input type="range" class="gs-range" id="ctl-textShadow" min="0" max="1.0" step="0.05" value="0.66" /></div>
+      </div>
+
+      <!-- Tab 3: 彈出視窗與提示膠囊 (8 項 + 即時預覽鈕) -->
+      <div class="gs-pane" id="gspane-modals">
+        <div class="gs-live-modal-bar">
+          <span>即時開啟範例彈窗邊看邊調（點「移至底部」更清楚）：</span>
+          <button type="button" class="gs-mini-btn" data-gs-preview-modal="modal-expense">記帳窗</button>
+          <button type="button" class="gs-mini-btn" data-gs-preview-modal="modal-wx">天氣窗</button>
+          <button type="button" class="gs-mini-btn" data-gs-preview-modal="modal-fx">換匯窗</button>
+          <button type="button" class="gs-mini-btn" data-gs-preview-modal="modal-add-place">新增名單</button>
+          <button type="button" class="gs-mini-btn" id="btn-gs-close-modals">關閉彈窗</button>
+        </div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">彈窗玻璃不透明度</span><span class="gs-val" id="val-modalAlpha">72%</span></div><input type="range" class="gs-range" id="ctl-modalAlpha" min="0.30" max="0.96" step="0.01" value="0.72" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">彈窗毛玻璃模糊度</span><span class="gs-val" id="val-modalBlur">26px</span></div><input type="range" class="gs-range" id="ctl-modalBlur" min="0" max="48" step="1" value="26" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">彈窗透光增豔度</span><span class="gs-val" id="val-modalSat">210%</span></div><input type="range" class="gs-range" id="ctl-modalSat" min="100" max="280" step="5" value="210" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">彈窗邊緣與曲面亮光</span><span class="gs-val" id="val-modalSpecular">100%</span></div><input type="range" class="gs-range" id="ctl-modalSpecular" min="0" max="1.8" step="0.05" value="1.00" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">彈窗圓角大小</span><span class="gs-val" id="val-modalRadius">16px</span></div><input type="range" class="gs-range" id="ctl-modalRadius" min="8" max="30" step="1" value="16" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">彈窗內框／輸入框深度</span><span class="gs-val" id="val-modalInnerAlpha">50%</span></div><input type="range" class="gs-range" id="ctl-modalInnerAlpha" min="0.20" max="0.85" step="0.05" value="0.50" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">後方黑幕遮罩暗度</span><span class="gs-val" id="val-backdropDim">56%</span></div><input type="range" class="gs-range" id="ctl-backdropDim" min="0.15" max="0.88" step="0.02" value="0.56" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">後方黑幕景深模糊</span><span class="gs-val" id="val-backdropBlur">10px</span></div><input type="range" class="gs-range" id="ctl-backdropBlur" min="0" max="24" step="1" value="10" /></div>
+      </div>
+
+      <!-- Tab 4: 背景、落雪與字體氛圍 (6 項) -->
+      <div class="gs-pane" id="gspane-bg">
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">銀山背景暗化遮罩</span><span class="gs-val" id="val-bgScrim">62%</span></div><input type="range" class="gs-range" id="ctl-bgScrim" min="0.20" max="0.85" step="0.01" value="0.62" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">銀山背景景深微模糊</span><span class="gs-val" id="val-bgBlur">0px</span></div><input type="range" class="gs-range" id="ctl-bgBlur" min="0" max="16" step="1" value="0" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">銀山夜景色彩飽和度</span><span class="gs-val" id="val-bgSat">100%</span></div><input type="range" class="gs-range" id="ctl-bgSat" min="70" max="160" step="5" value="100" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">前景雪花濃度（0% 關閉）</span><span class="gs-val" id="val-snowOpacity">100%</span></div><input type="range" class="gs-range" id="ctl-snowOpacity" min="0" max="1.5" step="0.05" value="1.00" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">前景雪花飄落速度</span><span class="gs-val" id="val-snowSpeed">100%</span></div><input type="range" class="gs-range" id="ctl-snowSpeed" min="0.3" max="2.0" step="0.1" value="1.0" /></div>
+        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">全站字體比例微縮放</span><span class="gs-val" id="val-fontScale">100%</span></div><input type="range" class="gs-range" id="ctl-fontScale" min="0.90" max="1.12" step="0.02" value="1.00" /></div>
+      </div>
+
+      <div class="gs-export-box" id="gs-export-box">
+        <textarea class="gs-export-textarea" id="gs-export-text" placeholder="可複製參數或貼上 JSON 設定後按「套用匯入」"></textarea>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <button type="button" class="gs-mini-btn" id="btn-gs-apply-import" style="flex:1;padding:6px;">套用貼上的 JSON 設定</button>
+          <button type="button" class="gs-mini-btn" id="btn-gs-close-export">隱藏</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="gs-footer">
+      <button type="button" class="btn-brass-secondary" id="btn-gs-reset" style="padding:7px 9px;font-size:11.5px;">還原預設</button>
+      <button type="button" class="btn-brass-secondary" id="btn-gs-import" style="padding:7px 9px;font-size:11.5px;">匯入</button>
+      <button type="button" class="btn-brass-primary" id="btn-gs-copy" style="flex:1;padding:7px 10px;font-size:11.5px;">複製參數／JSON</button>
+    </div>
+  </aside>
 
   <!-- 頂部大正微光提示 Toast -->
   <div id="app-toast" class="toast-pill" role="status" aria-live="polite"></div>

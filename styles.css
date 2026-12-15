@@ -6,47 +6,68 @@
 :root {
   color-scheme: dark;
 
-  /* ===== 實測定案液態玻璃參數（琉璃微醺定製版） ===== */
-  /* 底部玻璃列：透明度 36%｜模糊 24px｜增豔 245%｜外框亮光 120%｜水滴發光 140%｜高度 50px｜圖示 22px｜寬度 90%｜底距 24px */
-  --dock-alpha-top: 0.36;
-  --dock-alpha-bot: 0.50;
-  --dock-blur: 24px;
-  --dock-sat: 245%;
+  /* ===== 最新定案液態玻璃參數（內建控制台可於正式版即時手動調整並自動記憶） ===== */
+  /* 底部玻璃列：透明度 80%｜模糊 41px｜增豔 255%｜外框亮光 120%｜水滴發光 70%｜高度 50px｜圖示 20px｜寬度 81%｜底距 22px */
+  --dock-alpha-top: 0.80;
+  --dock-alpha-bot: 0.92;
+  --dock-blur: 41px;
+  --dock-sat: 255%;
   --dock-bright: 1.12;
   --dock-specular: 1.20;
-  --dock-droplet: 1.40;
+  --dock-droplet: 0.70;
+  --dock-glow-r: 226;
+  --dock-glow-g: 166;
+  --dock-glow-b: 84;
   --dock-height: 50px;
-  --dock-icon-size: 22px;
+  --dock-icon-size: 20px;
   --dock-font-size: 11px;
-  --dock-width: 90vw;
-  --dock-bottom: 24px;
+  --dock-width: 81%;
+  --dock-bottom: 22px;
 
-  /* 上方全方塊：不透明度 54%｜模糊 18px｜邊緣亮光 115%｜增豔 180%｜圓角 20px */
-  --card-alpha-top: 0.54;
-  --card-alpha-bot: 0.66;
-  --card-strong-top: 0.60;
-  --card-strong-bot: 0.72;
-  --card-blur: 18px;
+  /* 上方全方塊：不透明度 72%｜模糊 26px｜邊緣亮光 80%｜增豔 180%｜圓角 12px */
+  --card-alpha-top: 0.72;
+  --card-alpha-bot: 0.84;
+  --card-strong-top: 0.78;
+  --card-strong-bot: 0.90;
+  --card-blur: 26px;
   --card-sat: 180%;
-  --card-bright: 1.07;
-  --card-specular: 1.15;
-  --card-radius: 20px;
+  --card-bright: 1.05;
+  --card-specular: 0.80;
+  --card-radius: 12px;
+  --card-border-a: 0.34;
+  --card-shadow-scale: 1.00;
+  --card-pad-scale: 1.00;
   --text-shadow-a: 0.66;
 
-  /* 銀山背景遮罩：48% */
-  --bg-scrim-top: 0.48;
-  --bg-scrim-mid: 0.63;
-  --bg-scrim-bot: 0.78;
+  /* 彈出視窗（記帳、天氣、換匯、新增名單、行程、指差卡、Toast 皆連動可調） */
+  --modal-alpha-top: 0.72;
+  --modal-alpha-bot: 0.84;
+  --modal-blur: 26px;
+  --modal-sat: 210%;
+  --modal-bright: 1.10;
+  --modal-specular: 1.00;
+  --modal-radius: 16px;
+  --backdrop-dim: 0.56;
+  --backdrop-blur: 10px;
+  --modal-inner-a: 0.50;
+
+  /* 銀山背景遮罩：62% ＋ 景深模糊與飽和度 */
+  --bg-scrim-top: 0.62;
+  --bg-scrim-mid: 0.77;
+  --bg-scrim-bot: 0.92;
+  --bg-blur: 0px;
+  --bg-sat: 100%;
+  --font-scale: 1;
 
   /* 核心色票（正統 v2.16 大正煤氣燈琥珀金 × 銀山暮雪深靛） */
   --bg-base: #131922;
   --bg-card: linear-gradient(155deg, rgba(28, 38, 56, var(--card-alpha-top)), rgba(13, 19, 30, var(--card-alpha-bot)));
   --bg-card-strong: linear-gradient(148deg, rgba(32, 43, 62, var(--card-strong-top)), rgba(13, 19, 30, var(--card-strong-bot)));
-  --bg-card-hover: linear-gradient(150deg, rgba(38, 50, 72, 0.70), rgba(18, 25, 38, 0.80));
+  --bg-card-hover: linear-gradient(150deg, rgba(38, 50, 72, 0.76), rgba(18, 25, 38, 0.86));
   --bg-surface-solid: #161d29;
-  --bg-input: rgba(12, 17, 26, 0.74);
+  --bg-input: rgba(10, 15, 24, var(--modal-inner-a));
   --bg-nav: rgba(14, 19, 28, 0.84);
-  --bg-modal-backdrop: rgba(8, 12, 20, 0.72);
+  --bg-modal-backdrop: rgba(6, 10, 18, var(--backdrop-dim));
 
   /* 琥珀金、銀山朱紅、青葉松綠 */
   --amber: #E2A654;
@@ -68,24 +89,24 @@
   --text-muted: #98A4B8;
 
   /* 液態玻璃黃銅亮光細框與高光 */
-  --border-brass: rgba(255, 232, 192, calc(0.14 + 0.16 * var(--card-specular)));
-  --border-brass-strong: rgba(242, 198, 120, calc(0.32 + 0.26 * var(--card-specular)));
+  --border-brass: rgba(255, 232, 192, var(--card-border-a));
+  --border-brass-strong: rgba(242, 198, 120, min(0.92, calc(var(--card-border-a) + 0.24)));
   --border-sub: rgba(255, 255, 255, 0.12);
   --hairline-gold: inset 0 1.2px 0.8px rgba(255, 248, 232, calc(0.32 * var(--card-specular))), inset 0 -1px 1px rgba(226, 166, 84, calc(0.14 * var(--card-specular)));
   --hairline-soft: inset 0 1.2px 0.8px rgba(255, 248, 232, calc(0.24 * var(--card-specular))), inset 0 -1px 0.8px rgba(226, 166, 84, calc(0.10 * var(--card-specular)));
 
   /* 陰影與微光 */
-  --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.38);
+  --shadow-card: 0 10px 28px rgba(0, 0, 0, calc(0.38 * var(--card-shadow-scale)));
   --shadow-glow: 0 0 18px rgba(226, 166, 84, calc(0.18 * var(--card-specular)));
-  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.58);
+  --shadow-float: 0 16px 40px rgba(0, 0, 0, calc(0.58 * var(--card-shadow-scale)));
 
-  /* 統一五階字體比例系統（杜絕忽大忽小） */
+  /* 統一五階字體比例系統（支援全站字體微縮放） */
   --fs-display: clamp(23px, 5.8vw, 26px);
-  --fs-title: 15.5px;
-  --fs-sub: 14px;
-  --fs-body: 13px;
-  --fs-ui: 12px;
-  --fs-micro: 11px;
+  --fs-title: calc(15.5px * var(--font-scale));
+  --fs-sub: calc(14px * var(--font-scale));
+  --fs-body: calc(13px * var(--font-scale));
+  --fs-ui: calc(12px * var(--font-scale));
+  --fs-micro: calc(11px * var(--font-scale));
 
   /* 字體 */
   --font-serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'YuMincho', 'Songti TC', 'Noto Serif TC', serif;
@@ -93,8 +114,8 @@
   --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Hiragino Sans', sans-serif;
 
   /* 圓角與動畫 */
-  --radius-sm: 10px;
-  --radius-md: 15px;
+  --radius-sm: max(6px, calc(var(--card-radius) - 4px));
+  --radius-md: max(8px, calc(var(--card-radius) - 1px));
   --radius-lg: var(--card-radius);
   --radius-pill: 9999px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -163,9 +184,8 @@ a {
    ========================================================================== */
 .app-bg-fixed-layer {
   position: fixed;
-  inset: 0;
-  height: 100vh;
-  height: 100lvh;
+  inset: -18px;
+  height: calc(100lvh + 36px);
   z-index: 0;
   pointer-events: none;
   background-image:
@@ -174,6 +194,7 @@ a {
   background-size: cover;
   background-position: center 20%;
   background-repeat: no-repeat;
+  filter: blur(var(--bg-blur)) saturate(var(--bg-sat));
   transform: translateZ(0);
 }
 
@@ -258,16 +279,17 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
+  padding: 5px 11px;
   border-radius: var(--radius-pill);
   background: linear-gradient(180deg, rgba(28, 38, 56, var(--card-alpha-top)), rgba(13, 19, 30, var(--card-alpha-bot)));
   backdrop-filter: blur(var(--card-blur)) saturate(var(--card-sat)) brightness(var(--card-bright));
   -webkit-backdrop-filter: blur(var(--card-blur)) saturate(var(--card-sat)) brightness(var(--card-bright));
   border: 1px solid var(--border-brass);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34), var(--shadow-glow), var(--hairline-gold);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, calc(0.34 * var(--card-shadow-scale))), var(--shadow-glow), var(--hairline-gold);
   font-size: var(--fs-ui);
   color: var(--text-main);
-  max-width: calc(100% - 44px);
+  min-width: 0;
+  max-width: calc(100% - 82px);
 }
 
 .top-capsule-pill::before {
@@ -320,6 +342,60 @@ a {
   white-space: nowrap;
 }
 
+@media (max-width: 420px) {
+  .capsule-ver,
+  .top-capsule-pill .capsule-divider:nth-of-type(2) {
+    display: none;
+  }
+}
+
+.top-right-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* 頂部液態玻璃調校按鈕（手機為極簡 34px 圓形琉璃鈕，不佔用空間） */
+.studio-icon-btn {
+  position: relative;
+  overflow: hidden;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, rgba(28, 38, 56, var(--card-alpha-top)), rgba(13, 19, 30, var(--card-alpha-bot)));
+  backdrop-filter: blur(var(--card-blur)) saturate(var(--card-sat)) brightness(var(--card-bright));
+  -webkit-backdrop-filter: blur(var(--card-blur)) saturate(var(--card-sat)) brightness(var(--card-bright));
+  border: 1px solid var(--border-brass);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, calc(0.34 * var(--card-shadow-scale))), var(--hairline-gold);
+  color: var(--amber-bright);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.studio-icon-btn .studio-btn-label {
+  display: none;
+}
+
+.studio-icon-btn:hover {
+  border-color: var(--amber);
+}
+
+.studio-icon-btn.active {
+  background: linear-gradient(135deg, #E8B565, #C78936);
+  color: #131922;
+  border-color: rgba(255, 248, 224, 0.85);
+  box-shadow: 0 0 16px rgba(226, 166, 84, 0.55);
+}
+
 /* 最右側極簡雲端同步 LED 燈號按鈕（同步套用液態玻璃） */
 .sync-dot-btn {
   position: relative;
@@ -331,7 +407,7 @@ a {
   backdrop-filter: blur(var(--card-blur)) saturate(var(--card-sat)) brightness(var(--card-bright));
   -webkit-backdrop-filter: blur(var(--card-blur)) saturate(var(--card-sat)) brightness(var(--card-bright));
   border: 1px solid var(--border-brass);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34), var(--hairline-gold);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, calc(0.34 * var(--card-shadow-scale))), var(--hairline-gold);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2104,17 +2180,26 @@ a {
   line-height: 1.48;
 }
 
+/* 動態卡片內距緊湊度支援（由控制台 --card-pad-scale 即時縮放） */
+.now-next-card { padding: calc(12px * var(--card-pad-scale)) calc(14px * var(--card-pad-scale)); }
+.tl-card { padding: calc(11px * var(--card-pad-scale)) calc(14px * var(--card-pad-scale)); }
+.place-card { padding: calc(12px * var(--card-pad-scale)) calc(14px * var(--card-pad-scale)); }
+.wallet-summary-card { padding: calc(13px * var(--card-pad-scale)) calc(15px * var(--card-pad-scale)); }
+.vintage-ticket-card { padding: calc(14px * var(--card-pad-scale)) calc(16px * var(--card-pad-scale)); }
+.hotel-card { padding: calc(13px * var(--card-pad-scale)) calc(15px * var(--card-pad-scale)); }
+.phrase-card { padding: calc(12px * var(--card-pad-scale)) calc(14px * var(--card-pad-scale)); }
+
 /* ==========================================================================
-   底部懸浮 iOS 26 Liquid Glass 液態玻璃導覽列（實測定案參數）
-   透明度 36%｜模糊 24px｜增豔 245%｜外框亮光 120%｜水滴發光 140%｜高度 50px｜圖示 22px｜寬度 90%｜底距 24px
+   底部懸浮 iOS 26 Liquid Glass 液態玻璃導覽列（全部數值可於內建控制台即時調整）
+   預設：透明度 80%｜模糊 41px｜增豔 255%｜外框亮光 120%｜水滴發光 70%｜高度 50px｜圖示 20px｜寬度 81%｜底距 22px
    ========================================================================== */
 .bottom-taisho-nav {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: max(var(--dock-bottom), env(safe-area-inset-bottom, 24px));
+  bottom: max(var(--dock-bottom), env(safe-area-inset-bottom, 22px));
   z-index: 50;
-  width: min(90%, 444px);
+  width: min(var(--dock-width), 444px);
   padding: 6px;
   border-radius: var(--radius-pill);
   background: linear-gradient(
@@ -2128,9 +2213,9 @@ a {
   box-shadow:
     0 18px 42px rgba(0, 0, 0, 0.54),
     0 4px 14px rgba(0, 0, 0, 0.28),
-    0 0 24px rgba(226, 166, 84, calc(0.14 * var(--dock-specular))),
+    0 0 24px rgba(var(--dock-glow-r), var(--dock-glow-g), var(--dock-glow-b), calc(0.14 * var(--dock-specular))),
     inset 0 1.5px 1px rgba(255, 250, 238, calc(0.44 * var(--dock-specular))),
-    inset 0 -1px 1.5px rgba(226, 166, 84, calc(0.22 * var(--dock-specular))),
+    inset 0 -1px 1.5px rgba(var(--dock-glow-r), var(--dock-glow-g), var(--dock-glow-b), calc(0.22 * var(--dock-specular))),
     inset 1px 0 1px rgba(255, 255, 255, calc(0.14 * var(--dock-specular))),
     inset -1px 0 1px rgba(255, 255, 255, calc(0.10 * var(--dock-specular)));
   display: grid;
@@ -2166,7 +2251,7 @@ a {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(243, 200, 127, calc(0.48 * var(--dock-specular))) 50%,
+    rgba(var(--dock-glow-r), var(--dock-glow-g), var(--dock-glow-b), calc(0.48 * var(--dock-specular))) 50%,
     transparent 100%
   );
   pointer-events: none;
@@ -2185,16 +2270,16 @@ a {
   pointer-events: none;
   background: radial-gradient(
     120% 95% at 50% 0%,
-    rgba(255, 246, 226, calc(0.32 * var(--dock-droplet))) 0%,
-    rgba(226, 166, 84, calc(0.22 * var(--dock-droplet))) 48%,
-    rgba(226, 166, 84, calc(0.10 * var(--dock-droplet))) 100%
+    rgba(255, 248, 232, calc(0.32 * var(--dock-droplet))) 0%,
+    rgba(var(--dock-glow-r), var(--dock-glow-g), var(--dock-glow-b), calc(0.22 * var(--dock-droplet))) 48%,
+    rgba(var(--dock-glow-r), var(--dock-glow-g), var(--dock-glow-b), calc(0.10 * var(--dock-droplet))) 100%
   );
-  border: 1px solid rgba(255, 238, 204, calc(0.38 * var(--dock-droplet)));
+  border: 1px solid rgba(255, 242, 214, calc(0.38 * var(--dock-droplet)));
   box-shadow:
     0 5px 14px rgba(0, 0, 0, 0.30),
-    0 0 22px rgba(226, 166, 84, calc(0.28 * var(--dock-droplet))),
+    0 0 22px rgba(var(--dock-glow-r), var(--dock-glow-g), var(--dock-glow-b), calc(0.28 * var(--dock-droplet))),
     inset 0 1.5px 1.2px rgba(255, 255, 255, calc(0.62 * var(--dock-droplet))),
-    inset 0 -2px 4px rgba(226, 166, 84, calc(0.28 * var(--dock-droplet)));
+    inset 0 -2px 4px rgba(var(--dock-glow-r), var(--dock-glow-g), var(--dock-glow-b), calc(0.28 * var(--dock-droplet)));
   transform: translate3d(calc(var(--active-idx, 0) * 100%), 0, 0);
   transition: transform 0.38s cubic-bezier(0.28, 1.18, 0.42, 1);
   will-change: transform;
@@ -2250,12 +2335,12 @@ a {
 
 .taisho-nav-tab.active {
   color: #FFF5E1;
-  text-shadow: 0 0 10px rgba(226, 166, 84, calc(0.50 * var(--dock-droplet)));
+  text-shadow: 0 0 10px rgba(var(--dock-glow-r), var(--dock-glow-g), var(--dock-glow-b), calc(0.50 * var(--dock-droplet)));
 }
 
 .taisho-nav-tab.active .taisho-nav-svg {
   color: var(--amber-bright);
-  filter: drop-shadow(0 0 8px rgba(226, 166, 84, calc(0.68 * var(--dock-droplet))));
+  filter: drop-shadow(0 0 8px rgba(var(--dock-glow-r), var(--dock-glow-g), var(--dock-glow-b), calc(0.68 * var(--dock-droplet))));
   transform: translateY(-1px) scale(1.06);
 }
 
@@ -2264,15 +2349,15 @@ a {
 }
 
 /* ==========================================================================
-   Modals 全站液態玻璃彈窗（記帳、天氣、換匯、新增名單、行程、票券、指差卡全面同步）
+   Modals 全站液態玻璃彈窗（記帳、天氣、換匯、新增名單、行程、票券、指差卡全面可於控制台微調）
    ========================================================================== */
 .modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 120;
-  background: rgba(6, 10, 18, 0.56);
-  backdrop-filter: blur(10px) saturate(140%);
-  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  background: rgba(6, 10, 18, var(--backdrop-dim));
+  backdrop-filter: blur(var(--backdrop-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--backdrop-blur)) saturate(140%);
   display: none;
   align-items: center;
   justify-content: center;
@@ -2291,20 +2376,20 @@ a {
   overflow-y: auto;
   overflow-x: hidden;
   padding: 18px 18px 20px;
-  border-radius: calc(var(--card-radius) + 4px);
+  border-radius: var(--modal-radius);
   background: linear-gradient(
     158deg,
-    rgba(30, 42, 62, 0.72) 0%,
-    rgba(14, 21, 34, 0.84) 100%
+    rgba(30, 42, 62, var(--modal-alpha-top)) 0%,
+    rgba(14, 21, 34, var(--modal-alpha-bot)) 100%
   );
-  backdrop-filter: blur(26px) saturate(210%) brightness(1.10);
-  -webkit-backdrop-filter: blur(26px) saturate(210%) brightness(1.10);
-  border: 1px solid rgba(255, 238, 206, 0.34);
+  backdrop-filter: blur(var(--modal-blur)) saturate(var(--modal-sat)) brightness(var(--modal-bright));
+  -webkit-backdrop-filter: blur(var(--modal-blur)) saturate(var(--modal-sat)) brightness(var(--modal-bright));
+  border: 1px solid rgba(255, 238, 206, calc(0.16 + 0.18 * var(--modal-specular)));
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.62),
-    0 0 32px rgba(226, 166, 84, 0.18),
-    inset 0 1.5px 1px rgba(255, 250, 238, 0.42),
-    inset 0 -1px 1.2px rgba(226, 166, 84, 0.20);
+    0 24px 60px rgba(0, 0, 0, calc(0.62 * var(--card-shadow-scale))),
+    0 0 32px rgba(226, 166, 84, calc(0.18 * var(--modal-specular))),
+    inset 0 1.5px 1px rgba(255, 250, 238, calc(0.42 * var(--modal-specular))),
+    inset 0 -1px 1.2px rgba(226, 166, 84, calc(0.20 * var(--modal-specular)));
   animation: modalPop 0.2s var(--ease-out);
   isolation: isolate;
 }
@@ -2314,8 +2399,8 @@ a {
   position: absolute;
   inset: 0 0 auto 0;
   height: 44px;
-  border-radius: calc(var(--card-radius) + 4px) calc(var(--card-radius) + 4px) 50% 50%;
-  background: linear-gradient(180deg, rgba(255, 252, 245, 0.14) 0%, rgba(255, 250, 240, 0.03) 65%, transparent 100%);
+  border-radius: var(--modal-radius) var(--modal-radius) 50% 50%;
+  background: linear-gradient(180deg, rgba(255, 252, 245, calc(0.14 * var(--modal-specular))) 0%, rgba(255, 250, 240, calc(0.03 * var(--modal-specular))) 65%, transparent 100%);
   pointer-events: none;
   z-index: 0;
 }
@@ -2356,8 +2441,8 @@ a {
   height: 32px;
   border-radius: 50%;
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
-  border: 1px solid rgba(255, 232, 192, 0.30);
-  box-shadow: inset 0 1px 0 rgba(255, 250, 238, 0.30);
+  border: 1px solid rgba(255, 232, 192, calc(0.14 + 0.16 * var(--modal-specular)));
+  box-shadow: inset 0 1px 0 rgba(255, 250, 238, calc(0.30 * var(--modal-specular)));
   color: var(--amber-bright);
   display: inline-flex;
   align-items: center;
@@ -2392,9 +2477,9 @@ a {
 .seg-pill {
   padding: 6px 11px;
   border-radius: var(--radius-pill);
-  background: linear-gradient(160deg, rgba(28, 38, 56, 0.52), rgba(12, 18, 28, 0.66));
+  background: linear-gradient(160deg, rgba(28, 38, 56, var(--modal-inner-a)), rgba(12, 18, 28, min(0.92, calc(var(--modal-inner-a) + 0.16))));
   border: 1px solid rgba(255, 232, 192, 0.22);
-  box-shadow: inset 0 1px 0 rgba(255, 250, 238, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 238, calc(0.14 * var(--modal-specular)));
   color: var(--text-sub);
   font-size: var(--fs-ui);
   font-weight: 600;
@@ -2413,8 +2498,8 @@ a {
   align-items: center;
   gap: 8px;
   padding: 10px 13px;
-  border-radius: 14px;
-  background: rgba(10, 15, 24, 0.50);
+  border-radius: max(8px, calc(var(--modal-radius) - 3px));
+  background: rgba(10, 15, 24, var(--modal-inner-a));
   border: 1px solid rgba(255, 232, 192, 0.30);
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.34), 0 0 16px rgba(226, 166, 84, 0.10);
   margin-bottom: 8px;
@@ -2444,9 +2529,9 @@ a {
 .stepper-btn {
   padding: 7px 4px;
   border-radius: 10px;
-  background: linear-gradient(160deg, rgba(30, 42, 62, 0.56), rgba(14, 20, 32, 0.70));
+  background: linear-gradient(160deg, rgba(30, 42, 62, var(--modal-inner-a)), rgba(14, 20, 32, min(0.92, calc(var(--modal-inner-a) + 0.18))));
   border: 1px solid rgba(255, 232, 192, 0.22);
-  box-shadow: inset 0 1px 0 rgba(255, 250, 238, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 238, calc(0.16 * var(--modal-specular)));
   font-family: var(--font-mono);
   font-size: var(--fs-ui);
   font-weight: 600;
@@ -2465,10 +2550,10 @@ a {
   gap: 10px;
   padding: 10px 12px;
   margin-bottom: 7px;
-  border-radius: 14px;
-  background: linear-gradient(155deg, rgba(28, 38, 56, 0.44), rgba(12, 18, 28, 0.58));
+  border-radius: max(8px, calc(var(--modal-radius) - 3px));
+  background: linear-gradient(155deg, rgba(28, 38, 56, var(--modal-inner-a)), rgba(12, 18, 28, min(0.92, calc(var(--modal-inner-a) + 0.12))));
   border: 1px solid rgba(255, 232, 192, 0.18);
-  box-shadow: inset 0 1px 0 rgba(255, 250, 238, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 238, calc(0.14 * var(--modal-specular)));
 }
 
 .wx-row:last-child {
@@ -2485,8 +2570,8 @@ a {
 
 .fx-box {
   padding: 10px 12px;
-  border-radius: 14px;
-  background: rgba(10, 15, 24, 0.50);
+  border-radius: max(8px, calc(var(--modal-radius) - 3px));
+  background: rgba(10, 15, 24, var(--modal-inner-a));
   border: 1px solid rgba(255, 232, 192, 0.26);
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.30);
 }
@@ -2519,10 +2604,10 @@ a {
   gap: 8px;
   flex-wrap: wrap;
   padding: 10px 12px;
-  border-radius: 14px;
-  background: linear-gradient(155deg, rgba(28, 38, 56, 0.44), rgba(12, 18, 28, 0.58));
+  border-radius: max(8px, calc(var(--modal-radius) - 3px));
+  background: linear-gradient(155deg, rgba(28, 38, 56, var(--modal-inner-a)), rgba(12, 18, 28, min(0.92, calc(var(--modal-inner-a) + 0.12))));
   border: 1px solid rgba(255, 232, 192, 0.20);
-  box-shadow: inset 0 1px 0 rgba(255, 250, 238, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 238, calc(0.14 * var(--modal-specular)));
   font-size: var(--fs-ui);
   color: var(--text-sub);
   margin: 11px 0;
@@ -2531,8 +2616,8 @@ a {
 /* 大正指差／司機大字卡展示區 + 高對比白底切換 */
 .taisho-showcase-box {
   padding: 18px 16px;
-  border-radius: 16px;
-  background: linear-gradient(155deg, rgba(16, 23, 36, 0.62), rgba(9, 14, 22, 0.74));
+  border-radius: max(10px, calc(var(--modal-radius) - 1px));
+  background: linear-gradient(155deg, rgba(16, 23, 36, min(0.92, calc(var(--modal-inner-a) + 0.12))), rgba(9, 14, 22, min(0.95, calc(var(--modal-inner-a) + 0.24))));
   border: 1px solid rgba(255, 232, 192, 0.34);
   box-shadow: inset 0 1px 0 rgba(255, 250, 238, 0.18);
   text-align: center;
@@ -2603,7 +2688,298 @@ a {
   margin-bottom: 10px;
 }
 
-/* Toast（液態玻璃提示膠囊） */
+/* ==========================================================================
+   內建 Pro 液態玻璃細節調校控制台（z-index: 150，高於彈窗可即時預覽調整彈窗）
+   ========================================================================== */
+.glass-studio-panel {
+  position: fixed;
+  top: calc(54px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 150;
+  width: min(calc(100% - 20px), 444px);
+  max-height: min(46dvh, 390px);
+  display: none;
+  flex-direction: column;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(20, 27, 40, 0.90), rgba(11, 16, 25, 0.95));
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 232, 184, 0.42);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.68), 0 0 24px rgba(226, 166, 84, 0.18), inset 0 1px 0 rgba(255, 248, 232, 0.32);
+  overflow: hidden;
+}
+
+.glass-studio-panel.is-bottom {
+  top: auto;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+.glass-studio-panel.open {
+  display: flex;
+}
+
+.glass-studio-panel.is-peeking {
+  opacity: 0.12;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.gs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 12px 7px;
+  border-bottom: 1px solid rgba(226, 166, 84, 0.22);
+  flex-shrink: 0;
+}
+
+.gs-title {
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--amber-bright);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.gs-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.gs-mini-btn {
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(226, 166, 84, 0.32);
+  color: var(--amber-bright);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gs-mini-btn:active {
+  transform: scale(0.94);
+}
+
+.gs-readability-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(10, 14, 22, 0.58);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  flex-shrink: 0;
+}
+
+.gs-read-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+}
+
+.gs-read-badge.good {
+  background: rgba(78, 155, 118, 0.24);
+  color: #A6F0C6;
+  border: 1px solid rgba(78, 155, 118, 0.45);
+}
+
+.gs-read-badge.mid {
+  background: rgba(226, 166, 84, 0.22);
+  color: #FFE5A8;
+  border: 1px solid rgba(226, 166, 84, 0.45);
+}
+
+.gs-read-badge.warn {
+  background: rgba(214, 99, 90, 0.26);
+  color: #FFC0B8;
+  border: 1px solid rgba(214, 99, 90, 0.55);
+}
+
+.gs-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 7px 10px 5px;
+  flex-shrink: 0;
+}
+
+.gs-tab {
+  padding: 6px 3px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(226, 166, 84, 0.20);
+  color: var(--text-sub);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.gs-tab.active {
+  background: linear-gradient(135deg, rgba(226, 166, 84, 0.36), rgba(226, 166, 84, 0.14));
+  border-color: var(--amber);
+  color: var(--amber-bright);
+}
+
+.gs-body {
+  padding: 4px 12px 10px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.gs-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 9px;
+}
+
+.gs-preset {
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(226, 166, 84, 0.24);
+  color: var(--text-sub);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.gs-preset.active {
+  background: rgba(226, 166, 84, 0.26);
+  border-color: var(--amber);
+  color: var(--amber-bright);
+}
+
+.gs-live-modal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 9px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: rgba(226, 166, 84, 0.10);
+  border: 1px dashed rgba(226, 166, 84, 0.36);
+}
+
+.gs-live-modal-bar span {
+  font-size: 11px;
+  color: var(--amber-bright);
+  font-weight: 700;
+  width: 100%;
+  margin-bottom: 2px;
+}
+
+.gs-pane {
+  display: none;
+}
+
+.gs-pane.active {
+  display: block;
+}
+
+.gs-row {
+  margin-bottom: 8px;
+}
+
+.gs-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  margin-bottom: 3px;
+}
+
+.gs-label {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.gs-val {
+  font-family: var(--font-mono);
+  color: var(--amber-bright);
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.gs-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  outline: none;
+}
+
+.gs-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FFF0C8, #D9963A);
+  border: 1.5px solid #131922;
+  box-shadow: 0 0 10px rgba(226, 166, 84, 0.65);
+  cursor: pointer;
+}
+
+.gs-range::-moz-range-thumb {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FFF0C8, #D9963A);
+  border: 1.5px solid #131922;
+  box-shadow: 0 0 10px rgba(226, 166, 84, 0.65);
+  cursor: pointer;
+}
+
+.gs-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px 9px;
+  border-top: 1px solid rgba(226, 166, 84, 0.22);
+  background: rgba(10, 14, 22, 0.64);
+  flex-shrink: 0;
+}
+
+.gs-export-box {
+  display: none;
+  margin-top: 8px;
+}
+
+.gs-export-box.open {
+  display: block;
+}
+
+.gs-export-textarea {
+  width: 100%;
+  height: 94px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(8, 12, 18, 0.92);
+  border: 1px solid var(--amber);
+  color: var(--amber-bright);
+  font-family: var(--font-mono);
+  font-size: 11px !important;
+  line-height: 1.45;
+  resize: none;
+}
+
+/* Toast（液態玻璃提示膠囊，與彈窗參數連動） */
 .toast-pill {
   position: fixed;
   top: calc(56px + env(safe-area-inset-top, 0px));
@@ -2612,14 +2988,14 @@ a {
   z-index: 200;
   padding: 9px 16px;
   border-radius: var(--radius-pill);
-  background: linear-gradient(160deg, rgba(28, 38, 56, 0.78), rgba(14, 20, 32, 0.88));
-  backdrop-filter: blur(22px) saturate(200%) brightness(1.08);
-  -webkit-backdrop-filter: blur(22px) saturate(200%) brightness(1.08);
-  border: 1px solid rgba(255, 232, 192, 0.45);
+  background: linear-gradient(160deg, rgba(28, 38, 56, var(--modal-alpha-top)), rgba(14, 20, 32, var(--modal-alpha-bot)));
+  backdrop-filter: blur(var(--modal-blur)) saturate(var(--modal-sat)) brightness(var(--modal-bright));
+  -webkit-backdrop-filter: blur(var(--modal-blur)) saturate(var(--modal-sat)) brightness(var(--modal-bright));
+  border: 1px solid rgba(255, 232, 192, calc(0.20 + 0.24 * var(--modal-specular)));
   color: var(--amber-bright);
   font-size: var(--fs-body);
   font-weight: 700;
-  box-shadow: var(--shadow-float), var(--shadow-glow), inset 0 1px 0 rgba(255, 250, 238, 0.35);
+  box-shadow: var(--shadow-float), var(--shadow-glow), inset 0 1px 0 rgba(255, 250, 238, calc(0.35 * var(--modal-specular)));
   opacity: 0;
   pointer-events: none;
   white-space: nowrap;
@@ -2645,6 +3021,28 @@ a {
 
   .top-capsule-bar {
     padding: 12px 24px 6px;
+  }
+
+  .studio-icon-btn {
+    padding: 0 11px;
+  }
+
+  .studio-icon-btn .studio-btn-label {
+    display: inline;
+  }
+
+  .glass-studio-panel {
+    left: auto;
+    right: 20px;
+    transform: none;
+    top: 64px;
+    width: 356px;
+    max-height: calc(100vh - 96px);
+  }
+
+  .glass-studio-panel.is-bottom {
+    top: auto;
+    bottom: 20px;
   }
 
   .desktop-nav {
@@ -2682,6 +3080,10 @@ a {
 
   .bottom-taisho-nav {
     display: none;
+  }
+
+  body.studio-preview-dock .bottom-taisho-nav {
+    display: grid;
   }
 
   .wallet-fab {

@@ -147,7 +147,8 @@
     if (typeof cb === 'function') cb();
   });
 
-  // ==================== Battery-Smart 浪漫落雪 Canvas ====================
+  // ==================== Battery-Smart 浪漫落雪 Canvas（支援控制台即時調濃淡與速度） ====================
+  const snowConfig = { opacity: 1.0, speed: 1.0 };
   (function initSnow() {
     const canvas = document.getElementById('snow-canvas');
     if (!canvas) return;
@@ -176,17 +177,20 @@
     function tick() {
       if (document.hidden) { rafId = null; return; }
       ctx.clearRect(0, 0, w, h);
-      for (const f of flakes) {
-        f.phase += 0.015;
-        f.y += f.vy;
-        f.x += f.vx + Math.sin(f.phase) * 0.16;
-        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
-        if (f.x > w + 4) f.x = -4;
-        if (f.x < -4) f.x = w + 4;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 250, 240, ${f.a})`;
-        ctx.fill();
+      if (snowConfig.opacity > 0.01) {
+        const sp = snowConfig.speed;
+        for (const f of flakes) {
+          f.phase += 0.015 * sp;
+          f.y += f.vy * sp;
+          f.x += (f.vx + Math.sin(f.phase) * 0.16) * sp;
+          if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+          if (f.x > w + 4) f.x = -4;
+          if (f.x < -4) f.x = w + 4;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 250, 240, ${Math.min(1, f.a * snowConfig.opacity)})`;
+          ctx.fill();
+        }
       }
       rafId = requestAnimationFrame(tick);
     }
@@ -1770,9 +1774,10 @@
     const ts = Date.now();
     safeStorage.set('sendai_last_edit_v1', String(ts));
     return {
-      v: '3.0', updatedAt: ts, fx: fxState.rate, budget: tripBudgetTwd,
+      v: '3.4', updatedAt: ts, fx: fxState.rate, budget: tripBudgetTwd,
       days: tripDays, expenses: allExpenses, tickets: allTickets,
-      checklist: allChecklist, placesState, transitSelection
+      checklist: allChecklist, placesState, transitSelection,
+      glassConfig: glassState
     };
   }
 
@@ -1793,6 +1798,10 @@
     if (data.transitSelection) { transitSelection = { ...transitSelection, ...data.transitSelection }; safeStorage.set('sendai_transit_plan_v3', JSON.stringify(transitSelection)); }
     if (data.budget) { tripBudgetTwd = Number(data.budget) || tripBudgetTwd; safeStorage.set('sendai_budget_v3', String(tripBudgetTwd)); }
     if (data.fx) { fxState.rate = parseFloat(data.fx) || fxState.rate; saveFxState(); }
+    if (data.glassConfig && typeof data.glassConfig === 'object') {
+      mergeGlassConfig(data.glassConfig);
+      applyGlassState(true, true);
+    }
     if (data.updatedAt) safeStorage.set('sendai_last_edit_v1', String(data.updatedAt));
     renderAll();
     return true;
@@ -1900,6 +1909,323 @@
     } catch (_) {}
   })();
 
+  // ==================== 🎛 內建 Pro 液態玻璃細節調校控制台（34 項參數＋本機記憶＋雲端同步＋JSON 匯出匯入） ====================
+  const GLASS_STORAGE_KEY = 'sendai_glass_studio_v3';
+  const GLASS_PRESETS = {
+    customDefault: {
+      label: '我的定案（預設）',
+      dockAlpha: 0.80, dockGradDepth: 0.12, dockBlur: 41, dockSat: 255, dockSpecular: 1.20,
+      dockDroplet: 0.70, dockGlowTint: 100, dockHeight: 50, dockIconSize: 20, dockWidthPct: 81, dockBottom: 22,
+      cardAlpha: 0.72, cardBlur: 26, cardSpecular: 0.80, cardSat: 180, cardRadius: 12,
+      cardBorderAlpha: 0.34, cardShadow: 1.00, cardPadScale: 1.00, textShadow: 0.66,
+      modalAlpha: 0.72, modalBlur: 26, modalSat: 210, modalSpecular: 1.00, modalRadius: 16,
+      modalInnerAlpha: 0.50, backdropDim: 0.56, backdropBlur: 10,
+      bgScrim: 0.62, bgBlur: 0, bgSat: 100, snowOpacity: 1.00, snowSpeed: 1.0, fontScale: 1.00
+    },
+    lantern: {
+      label: '琉璃微醺',
+      dockAlpha: 0.36, dockGradDepth: 0.14, dockBlur: 24, dockSat: 245, dockSpecular: 1.20,
+      dockDroplet: 1.40, dockGlowTint: 100, dockHeight: 50, dockIconSize: 22, dockWidthPct: 90, dockBottom: 24,
+      cardAlpha: 0.54, cardBlur: 18, cardSpecular: 1.15, cardSat: 180, cardRadius: 20,
+      cardBorderAlpha: 0.32, cardShadow: 1.00, cardPadScale: 1.00, textShadow: 0.66,
+      modalAlpha: 0.68, modalBlur: 24, modalSat: 210, modalSpecular: 1.15, modalRadius: 22,
+      modalInnerAlpha: 0.48, backdropDim: 0.52, backdropBlur: 10,
+      bgScrim: 0.48, bgBlur: 0, bgSat: 105, snowOpacity: 1.00, snowSpeed: 1.0, fontScale: 1.00
+    },
+    iosCrystal: {
+      label: 'iOS 冰晶清透',
+      dockAlpha: 0.28, dockGradDepth: 0.10, dockBlur: 34, dockSat: 240, dockSpecular: 1.40,
+      dockDroplet: 1.10, dockGlowTint: 20, dockHeight: 50, dockIconSize: 21, dockWidthPct: 88, dockBottom: 22,
+      cardAlpha: 0.48, cardBlur: 24, cardSpecular: 1.25, cardSat: 195, cardRadius: 18,
+      cardBorderAlpha: 0.36, cardShadow: 0.90, cardPadScale: 1.00, textShadow: 0.72,
+      modalAlpha: 0.58, modalBlur: 30, modalSat: 220, modalSpecular: 1.30, modalRadius: 22,
+      modalInnerAlpha: 0.42, backdropDim: 0.44, backdropBlur: 14,
+      bgScrim: 0.46, bgBlur: 0, bgSat: 108, snowOpacity: 1.10, snowSpeed: 1.0, fontScale: 1.00
+    },
+    highContrast: {
+      label: '深邃護眼',
+      dockAlpha: 0.86, dockGradDepth: 0.10, dockBlur: 32, dockSat: 170, dockSpecular: 0.70,
+      dockDroplet: 0.65, dockGlowTint: 90, dockHeight: 50, dockIconSize: 20, dockWidthPct: 84, dockBottom: 22,
+      cardAlpha: 0.82, cardBlur: 20, cardSpecular: 0.65, cardSat: 150, cardRadius: 12,
+      cardBorderAlpha: 0.28, cardShadow: 1.10, cardPadScale: 1.00, textShadow: 0.55,
+      modalAlpha: 0.88, modalBlur: 22, modalSat: 165, modalSpecular: 0.75, modalRadius: 14,
+      modalInnerAlpha: 0.62, backdropDim: 0.70, backdropBlur: 8,
+      bgScrim: 0.72, bgBlur: 2, bgSat: 95, snowOpacity: 0.75, snowSpeed: 0.9, fontScale: 1.00
+    }
+  };
+
+  const GLASS_KEYS = Object.keys(GLASS_PRESETS.customDefault).filter((k) => k !== 'label');
+  let glassState = { ...GLASS_PRESETS.customDefault };
+
+  function mergeGlassConfig(obj) {
+    if (!obj || typeof obj !== 'object') return;
+    GLASS_KEYS.forEach((k) => {
+      const v = Number(obj[k]);
+      if (Number.isFinite(v)) glassState[k] = v;
+    });
+  }
+
+  try {
+    const savedGlass = safeStorage.get(GLASS_STORAGE_KEY);
+    if (savedGlass) mergeGlassConfig(JSON.parse(savedGlass));
+  } catch (_) {}
+
+  function applyGlassState(save = true, skipCloud = false) {
+    const s = glassState;
+    const root = document.documentElement.style;
+
+    // 底部玻璃列
+    root.setProperty('--dock-alpha-top', s.dockAlpha.toFixed(2));
+    root.setProperty('--dock-alpha-bot', Math.min(0.98, s.dockAlpha + s.dockGradDepth).toFixed(2));
+    root.setProperty('--dock-blur', `${s.dockBlur}px`);
+    root.setProperty('--dock-sat', `${s.dockSat}%`);
+    root.setProperty('--dock-bright', (1.02 + s.dockSpecular * 0.08).toFixed(2));
+    root.setProperty('--dock-specular', s.dockSpecular.toFixed(2));
+    root.setProperty('--dock-droplet', s.dockDroplet.toFixed(2));
+    const t = Math.max(0, Math.min(1, s.dockGlowTint / 100));
+    root.setProperty('--dock-glow-r', String(Math.round(212 + (226 - 212) * t)));
+    root.setProperty('--dock-glow-g', String(Math.round(234 + (166 - 234) * t)));
+    root.setProperty('--dock-glow-b', String(Math.round(255 + (84 - 255) * t)));
+    root.setProperty('--dock-height', `${s.dockHeight}px`);
+    root.setProperty('--dock-icon-size', `${s.dockIconSize}px`);
+    root.setProperty('--dock-font-size', `${Math.max(10, Math.min(13, Math.round(s.dockIconSize * 0.55)))}px`);
+    root.setProperty('--dock-width', `${s.dockWidthPct}%`);
+    root.setProperty('--dock-bottom', `${s.dockBottom}px`);
+
+    // 上方全方塊卡片
+    root.setProperty('--card-alpha-top', s.cardAlpha.toFixed(2));
+    root.setProperty('--card-alpha-bot', Math.min(0.96, s.cardAlpha + 0.12).toFixed(2));
+    root.setProperty('--card-strong-top', Math.min(0.94, s.cardAlpha + 0.06).toFixed(2));
+    root.setProperty('--card-strong-bot', Math.min(0.98, s.cardAlpha + 0.18).toFixed(2));
+    root.setProperty('--card-blur', `${s.cardBlur}px`);
+    root.setProperty('--card-sat', `${s.cardSat}%`);
+    root.setProperty('--card-bright', (1.02 + s.cardSpecular * 0.04).toFixed(2));
+    root.setProperty('--card-specular', s.cardSpecular.toFixed(2));
+    root.setProperty('--card-radius', `${s.cardRadius}px`);
+    root.setProperty('--card-border-a', s.cardBorderAlpha.toFixed(2));
+    root.setProperty('--card-shadow-scale', s.cardShadow.toFixed(2));
+    root.setProperty('--card-pad-scale', s.cardPadScale.toFixed(2));
+    root.setProperty('--text-shadow-a', s.textShadow.toFixed(2));
+
+    // 彈出視窗與提示膠囊
+    root.setProperty('--modal-alpha-top', s.modalAlpha.toFixed(2));
+    root.setProperty('--modal-alpha-bot', Math.min(0.98, s.modalAlpha + 0.12).toFixed(2));
+    root.setProperty('--modal-blur', `${s.modalBlur}px`);
+    root.setProperty('--modal-sat', `${s.modalSat}%`);
+    root.setProperty('--modal-bright', (1.02 + s.modalSpecular * 0.08).toFixed(2));
+    root.setProperty('--modal-specular', s.modalSpecular.toFixed(2));
+    root.setProperty('--modal-radius', `${s.modalRadius}px`);
+    root.setProperty('--modal-inner-a', s.modalInnerAlpha.toFixed(2));
+    root.setProperty('--backdrop-dim', s.backdropDim.toFixed(2));
+    root.setProperty('--backdrop-blur', `${s.backdropBlur}px`);
+
+    // 背景、雪花與字體氛圍
+    root.setProperty('--bg-scrim-top', s.bgScrim.toFixed(2));
+    root.setProperty('--bg-scrim-mid', Math.min(0.96, s.bgScrim + 0.15).toFixed(2));
+    root.setProperty('--bg-scrim-bot', Math.min(0.98, s.bgScrim + 0.30).toFixed(2));
+    root.setProperty('--bg-blur', `${s.bgBlur}px`);
+    root.setProperty('--bg-sat', `${s.bgSat}%`);
+    root.setProperty('--font-scale', s.fontScale.toFixed(2));
+    snowConfig.opacity = s.snowOpacity;
+    snowConfig.speed = s.snowSpeed;
+
+    // 同步控制台滑桿與數值顯示
+    const fmt = {
+      dockAlpha: `${Math.round(s.dockAlpha * 100)}%`,
+      dockGradDepth: `${Math.round(s.dockGradDepth * 100)}%`,
+      dockBlur: `${s.dockBlur}px`,
+      dockSat: `${s.dockSat}%`,
+      dockSpecular: `${Math.round(s.dockSpecular * 100)}%`,
+      dockDroplet: `${Math.round(s.dockDroplet * 100)}%`,
+      dockGlowTint: s.dockGlowTint <= 20 ? `${s.dockGlowTint}% 冰晶` : (s.dockGlowTint >= 80 ? `${s.dockGlowTint}% 暖金` : `${s.dockGlowTint}%`),
+      dockHeight: `${s.dockHeight}px`,
+      dockIconSize: `${s.dockIconSize}px`,
+      dockWidthPct: `${s.dockWidthPct}%`,
+      dockBottom: `${s.dockBottom}px`,
+      cardAlpha: `${Math.round(s.cardAlpha * 100)}%`,
+      cardBlur: `${s.cardBlur}px`,
+      cardSpecular: `${Math.round(s.cardSpecular * 100)}%`,
+      cardSat: `${s.cardSat}%`,
+      cardRadius: `${s.cardRadius}px`,
+      cardBorderAlpha: `${Math.round(s.cardBorderAlpha * 100)}%`,
+      cardShadow: `${Math.round(s.cardShadow * 100)}%`,
+      cardPadScale: `${Math.round(s.cardPadScale * 100)}%`,
+      textShadow: `${Math.round(s.textShadow * 100)}%`,
+      modalAlpha: `${Math.round(s.modalAlpha * 100)}%`,
+      modalBlur: `${s.modalBlur}px`,
+      modalSat: `${s.modalSat}%`,
+      modalSpecular: `${Math.round(s.modalSpecular * 100)}%`,
+      modalRadius: `${s.modalRadius}px`,
+      modalInnerAlpha: `${Math.round(s.modalInnerAlpha * 100)}%`,
+      backdropDim: `${Math.round(s.backdropDim * 100)}%`,
+      backdropBlur: `${s.backdropBlur}px`,
+      bgScrim: `${Math.round(s.bgScrim * 100)}%`,
+      bgBlur: `${s.bgBlur}px`,
+      bgSat: `${s.bgSat}%`,
+      snowOpacity: s.snowOpacity <= 0.01 ? '關閉' : `${Math.round(s.snowOpacity * 100)}%`,
+      snowSpeed: `${Math.round(s.snowSpeed * 100)}%`,
+      fontScale: `${Math.round(s.fontScale * 100)}%`
+    };
+    GLASS_KEYS.forEach((k) => {
+      const inp = document.getElementById(`ctl-${k}`);
+      if (inp) inp.value = String(s[k]);
+      const val = document.getElementById(`val-${k}`);
+      if (val) val.textContent = fmt[k];
+    });
+
+    // 即時文字可讀性評估
+    const effDark = 1 - (1 - s.bgScrim) * (1 - s.cardAlpha);
+    const score = effDark + (s.cardBlur >= 18 ? 0.04 : 0.01);
+    const badge = document.getElementById('gs-read-badge');
+    if (badge) {
+      badge.classList.remove('good', 'mid', 'warn');
+      if (score >= 0.78) { badge.classList.add('good'); badge.textContent = '清晰度：極佳（推薦）✓'; }
+      else if (score >= 0.68) { badge.classList.add('mid'); badge.textContent = '清晰度：適中（通透平衡）'; }
+      else { badge.classList.add('warn'); badge.textContent = '偏透提醒：雪景亮處字可能較淡 ⚠'; }
+    }
+
+    if (save) {
+      const cleanObj = {};
+      GLASS_KEYS.forEach((k) => { cleanObj[k] = s[k]; });
+      safeStorage.set(GLASS_STORAGE_KEY, JSON.stringify(cleanObj));
+      if (!skipCloud) scheduleCloudPush();
+    }
+  }
+
+  function buildGlassExportText() {
+    const s = glassState;
+    const clean = {};
+    GLASS_KEYS.forEach((k) => { clean[k] = s[k]; });
+    return [
+      '【液態玻璃調校參數】',
+      `底部玻璃列：透明度=${Math.round(s.dockAlpha * 100)}%｜漸層=${Math.round(s.dockGradDepth * 100)}%｜模糊=${s.dockBlur}px｜增豔=${s.dockSat}%｜外框亮光=${Math.round(s.dockSpecular * 100)}%｜水滴發光=${Math.round(s.dockDroplet * 100)}%｜色調=${s.dockGlowTint}%｜高度=${s.dockHeight}px｜圖示=${s.dockIconSize}px｜寬度=${s.dockWidthPct}%｜底距=${s.dockBottom}px`,
+      `上方全方塊：不透明度=${Math.round(s.cardAlpha * 100)}%｜模糊=${s.cardBlur}px｜邊緣亮光=${Math.round(s.cardSpecular * 100)}%｜增豔=${s.cardSat}%｜圓角=${s.cardRadius}px｜框線=${Math.round(s.cardBorderAlpha * 100)}%｜陰影=${Math.round(s.cardShadow * 100)}%｜內距=${Math.round(s.cardPadScale * 100)}%`,
+      `彈出視窗：不透明度=${Math.round(s.modalAlpha * 100)}%｜模糊=${s.modalBlur}px｜增豔=${s.modalSat}%｜亮光=${Math.round(s.modalSpecular * 100)}%｜圓角=${s.modalRadius}px｜內框=${Math.round(s.modalInnerAlpha * 100)}%｜黑幕=${Math.round(s.backdropDim * 100)}%／${s.backdropBlur}px`,
+      `背景與氛圍：遮罩=${Math.round(s.bgScrim * 100)}%｜景深=${s.bgBlur}px｜飽和=${s.bgSat}%｜雪花=${Math.round(s.snowOpacity * 100)}%／${Math.round(s.snowSpeed * 100)}%｜字體=${Math.round(s.fontScale * 100)}%`,
+      '',
+      JSON.stringify(clean)
+    ].join('\n');
+  }
+
+  (function initGlassStudioUI() {
+    const panel = document.getElementById('glass-studio-panel');
+    const trigger = document.getElementById('btn-toggle-studio');
+    if (!panel || !trigger) return;
+
+    function setStudioOpen(open) {
+      panel.classList.toggle('open', open);
+      trigger.classList.toggle('active', open);
+      document.body.classList.toggle('studio-preview-dock', open);
+    }
+
+    trigger.addEventListener('click', () => { haptic(6); setStudioOpen(!panel.classList.contains('open')); });
+    document.getElementById('btn-open-studio-cloud')?.addEventListener('click', () => { haptic(6); setStudioOpen(true); });
+    document.getElementById('btn-gs-close')?.addEventListener('click', () => setStudioOpen(false));
+
+    const posBtn = document.getElementById('btn-gs-pos');
+    posBtn?.addEventListener('click', () => {
+      const isBot = panel.classList.toggle('is-bottom');
+      posBtn.textContent = isBot ? '移至頂部' : '移至底部';
+    });
+
+    const peekBtn = document.getElementById('btn-gs-peek');
+    const startPeek = () => panel.classList.add('is-peeking');
+    const endPeek = () => panel.classList.remove('is-peeking');
+    peekBtn?.addEventListener('pointerdown', startPeek);
+    window.addEventListener('pointerup', endPeek);
+    window.addEventListener('pointercancel', endPeek);
+
+    document.querySelectorAll('#gs-tabs .gs-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#gs-tabs .gs-tab').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.gs-pane').forEach((p) => p.classList.toggle('active', p.id === `gspane-${btn.dataset.gstab}`));
+      });
+    });
+
+    document.querySelectorAll('#gs-presets .gs-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = GLASS_PRESETS[btn.dataset.preset];
+        if (!preset) return;
+        glassState = { ...preset };
+        document.querySelectorAll('#gs-presets .gs-preset').forEach((p) => p.classList.toggle('active', p === btn));
+        applyGlassState(true);
+        if (document.getElementById('gs-export-box')?.classList.contains('open')) {
+          document.getElementById('gs-export-text').value = buildGlassExportText();
+        }
+        showToast(`✓ 已套用「${preset.label}」並自動儲存`);
+      });
+    });
+
+    GLASS_KEYS.forEach((k) => {
+      const inp = document.getElementById(`ctl-${k}`);
+      if (!inp) return;
+      inp.addEventListener('input', () => {
+        glassState[k] = Number(inp.value);
+        document.querySelectorAll('#gs-presets .gs-preset').forEach((p) => p.classList.remove('active'));
+        applyGlassState(true);
+        if (document.getElementById('gs-export-box')?.classList.contains('open')) {
+          document.getElementById('gs-export-text').value = buildGlassExportText();
+        }
+      });
+    });
+
+    // 即時開啟範例彈窗供邊調邊看
+    document.querySelectorAll('[data-gs-preview-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.modal-backdrop.open').forEach((m) => closeModal(m.id));
+        const target = btn.dataset.gsPreviewModal;
+        if (target === 'modal-wx') document.getElementById('btn-open-wx')?.click();
+        else if (target === 'modal-fx') document.getElementById('btn-open-fx')?.click();
+        else if (target === 'modal-expense') document.querySelector('#quick-exp-grid .quick-exp-btn')?.click();
+        else if (target === 'modal-add-place') document.getElementById('btn-add-place')?.click();
+        else openModal(target);
+      });
+    });
+    document.getElementById('btn-gs-close-modals')?.addEventListener('click', () => {
+      document.querySelectorAll('.modal-backdrop.open').forEach((m) => closeModal(m.id));
+    });
+
+    document.getElementById('btn-gs-reset')?.addEventListener('click', () => {
+      glassState = { ...GLASS_PRESETS.customDefault };
+      document.querySelectorAll('#gs-presets .gs-preset').forEach((p) => p.classList.toggle('active', p.dataset.preset === 'customDefault'));
+      applyGlassState(true);
+      if (document.getElementById('gs-export-box')?.classList.contains('open')) {
+        document.getElementById('gs-export-text').value = buildGlassExportText();
+      }
+      showToast('✓ 已還原為我的定案預設值');
+    });
+
+    const expBox = document.getElementById('gs-export-box');
+    const expTxt = document.getElementById('gs-export-text');
+    document.getElementById('btn-gs-copy')?.addEventListener('click', () => {
+      const txt = buildGlassExportText();
+      expBox?.classList.add('open');
+      if (expTxt) { expTxt.value = txt; expTxt.focus(); expTxt.select(); }
+      try { navigator.clipboard?.writeText(txt)?.catch?.(() => {}); } catch (_) {}
+      showToast('✓ 已複製全部參數與 JSON（本機與雲端也已自動記憶）');
+    });
+    document.getElementById('btn-gs-import')?.addEventListener('click', () => {
+      expBox?.classList.add('open');
+      if (expTxt) { expTxt.value = ''; expTxt.focus(); }
+      showToast('請貼上 JSON 設定後點擊「套用貼上的 JSON 設定」');
+    });
+    document.getElementById('btn-gs-close-export')?.addEventListener('click', () => expBox?.classList.remove('open'));
+    document.getElementById('btn-gs-apply-import')?.addEventListener('click', () => {
+      const raw = (expTxt?.value || '').trim();
+      const m = raw.match(/\{[\s\S]*\}/);
+      if (!m) { showToast('找不到有效的 JSON 設定區塊'); return; }
+      try {
+        const parsed = JSON.parse(m[0]);
+        mergeGlassConfig(parsed);
+        document.querySelectorAll('#gs-presets .gs-preset').forEach((p) => p.classList.remove('active'));
+        applyGlassState(true);
+        showToast('✓ 已成功套用匯入的液態玻璃設定！');
+      } catch (_) {
+        showToast('JSON 格式解析失敗，請確認內容完整');
+      }
+    });
+  })();
+
   // ==================== Boot ====================
   function renderAll() {
     updateNowNext();
@@ -1921,6 +2247,7 @@
     if (idx >= 0) currentDay = idx;
   })();
 
+  applyGlassState(false, true);
   renderAll();
   selectDay(currentDay);
   setInterval(updateNowNext, 30000);
