@@ -1,7 +1,11 @@
-const CACHE_NAME = 'sendai-trip-v2.16';
+const CACHE_NAME = 'sendai-trip-v3.4';
 const ASSETS = [
   './',
   './index.html',
+  './styles.css',
+  './data.js',
+  './app.js',
+  './ginzan-bg-opt.jpg',
   './manifest.json',
   './icon.png',
   './apple-touch-icon.png',
@@ -28,10 +32,15 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  const isHtml = event.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+  const isCoreCode =
+    event.request.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.css') ||
+    url.pathname.endsWith('.js');
 
-  if (isHtml) {
-    // 網頁主體改用 Network-First（2.5 秒超時自動退回離線快取）：確保有網路時永遠秒拿最新版，無網路時依然秒開
+  if (isCoreCode) {
+    // 核心程式碼採用 Network-First（2.5 秒超時自動回退離線快取），確保山區離線秒開、連網自動更新
     event.respondWith(
       Promise.race([
         fetch(event.request, { cache: 'no-cache' }).then((networkRes) => {
@@ -47,7 +56,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 靜態圖示資源維持 Stale-While-Revalidate
+  // 圖片與圖示資源採用 Stale-While-Revalidate
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetchPromise = fetch(event.request)
