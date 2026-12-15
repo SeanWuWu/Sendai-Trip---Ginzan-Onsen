@@ -147,8 +147,15 @@
     if (typeof cb === 'function') cb();
   });
 
-  // ==================== Battery-Smart 浪漫落雪 Canvas（支援控制台即時調濃淡與速度） ====================
+  // ==================== Battery-Smart 浪漫落雪 ＋ 底部液態玻璃互動積雪引擎 ====================
   const snowConfig = { opacity: 1.0, speed: 1.0 };
+  const snowFX = {
+    shakeDock() {},
+    brushDock() {},
+    gust() {},
+    getDockSnowAvg() { return 0; }
+  };
+
   (function initSnow() {
     const canvas = document.getElementById('snow-canvas');
     if (!canvas) return;
@@ -156,42 +163,347 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let w = (canvas.width = window.innerWidth);
-    let h = (canvas.height = window.innerHeight);
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let w = window.innerWidth;
+    let h = window.innerHeight;
     let rafId = null;
-    const flakes = Array.from({ length: 32 }, () => ({
+
+    function resizeCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // 46 顆層次感飄雪粒子
+    const flakes = Array.from({ length: 46 }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
-      r: Math.random() * 2.1 + 0.8,
-      vy: Math.random() * 0.48 + 0.24,
+      r: Math.random() * 2.1 + 0.85,
+      vy: Math.random() * 0.56 + 0.30,
       vx: (Math.random() - 0.5) * 0.24,
       phase: Math.random() * Math.PI * 2,
-      a: Math.random() * 0.40 + 0.20
+      a: Math.random() * 0.42 + 0.22
     }));
 
-    window.addEventListener('resize', () => {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-    });
+    // 底部液態玻璃積雪高度場（52 區段平滑曲線，自動貼合膠囊上緣與圓角收邊）
+    const BINS = 52;
+    const MAX_SNOW_H = 10.5;
+    const bins = new Float32Array(BINS);
+    const edgeProfile = new Float32Array(BINS);
+    const driftBias = new Float32Array(BINS);
+    for (let i = 0; i < BINS; i++) {
+      const u = i / (BINS - 1);
+      edgeProfile[i] = Math.pow(Math.sin(u * Math.PI), 0.45);
+      // 柔和自然風積起伏（讓雪丘有高低層次，不像一條直線）
+      driftBias[i] = 0.76 + 0.24 * Math.sin(u * Math.PI * 3.1 + 0.6) * Math.cos(u * Math.PI * 1.4);
+    }
+
+    // 互動震落／拂落雪粉粒子
+    const puffs = [];
+    let windGust = 0;
+    let frameCount = 0;
+    let cachedDockRect = null;
+
+    function measureDock() {
+      const nav = document.getElementById('bottom-taisho-nav');
+      if (!nav) { cachedDockRect = null; return; }
+      const r = nav.getBoundingClientRect();
+      if (r.width > 40 && r.height > 20 && r.top < h && r.bottom > 0) {
+        const inset = Math.min(22, r.height * 0.40);
+        cachedDockRect = {
+          left: r.left + inset,
+          right: r.right - inset,
+          width: Math.max(10, r.width - inset * 2),
+          top: r.top + 1.2
+        };
+      } else {
+        cachedDockRect = null;
+      }
+    }
+    measureDock();
+
+    function spawnPuff(x, y, vx, vy, r, a) {
+      if (puffs.length > 90) puffs.shift();
+      puffs.push({ x, y, vx, vy, r, a, life: 1.0, decay: 0.018 + Math.random() * 0.016 });
+    }
+
+    function depositSnow(binIdx, amount) {
+      const spread = [0.24, 0.55, 0.85, 1.0, 0.85, 0.55, 0.24];
+      for (let d = -3; d <= 3; d++) {
+        const bi = binIdx + d;
+        if (bi < 0 || bi >= BINS) continue;
+        const cap = MAX_SNOW_H * edgeProfile[bi] * driftBias[bi];
+        bins[bi] = Math.min(cap, bins[bi] + amount * spread[d + 3]);
+      }
+    }
+
+    function relaxSnow() {
+      // 柔和雪坡自然滑落，形成蓬鬆圓潤的弧形積雪丘
+      for (let i = 1; i < BINS - 1; i++) {
+        const avg = (bins[i - 1] + bins[i] * 2 + bins[i + 1]) * 0.25;
+        bins[i] += (avg - bins[i]) * 0.14;
+        const cap = MAX_SNOW_H * edgeProfile[i] * driftBias[i];
+        if (bins[i] > cap) bins[i] = cap;
+      }
+      bins[0] = Math.min(bins[0], bins[1] * 0.45);
+      bins[BINS - 1] = Math.min(bins[BINS - 1], bins[BINS - 2] * 0.45);
+    }
+
+    // 外部互動 API：點擊分頁震落、手指輕刷拂雪、左右換天微風
+    snowFX.shakeDock = function (clientX, strength = 1.0) {
+      if (!cachedDockRect || snowConfig.opacity <= 0.01) return;
+      const dr = cachedDockRect;
+      const u = Math.max(0, Math.min(1, (clientX - dr.left) / dr.width));
+      const centerBin = Math.round(u * (BINS - 1));
+      let shakenTotal = 0;
+      for (let i = 0; i < BINS; i++) {
+        const dist = Math.abs(i - centerBin) / BINS;
+        const influence = Math.max(0.18, Math.exp(-dist * dist * 16));
+        const drop = bins[i] * 0.44 * influence * strength;
+        if (drop > 0.06) {
+          bins[i] = Math.max(0, bins[i] - drop);
+          shakenTotal += drop;
+          if (Math.random() < 0.55) {
+            const px = dr.left + (i / (BINS - 1)) * dr.width;
+            const py = dr.top - bins[i] - 1;
+            const dir = (i - centerBin) >= 0 ? 1 : -1;
+            spawnPuff(
+              px + (Math.random() - 0.5) * 4,
+              py,
+              dir * (0.4 + Math.random() * 1.1) + (Math.random() - 0.5) * 0.6,
+              -(0.9 + Math.random() * 1.5),
+              1.0 + Math.random() * 1.6,
+              0.55 + Math.random() * 0.35
+            );
+          }
+        }
+      }
+      // 即使積雪還很薄，點擊仍飄起幾顆細小霜晶增添觸感
+      if (shakenTotal < 0.4) {
+        const px = dr.left + u * dr.width;
+        for (let k = 0; k < 5; k++) {
+          spawnPuff(
+            px + (Math.random() - 0.5) * 24,
+            dr.top - 1,
+            (Math.random() - 0.5) * 1.3,
+            -(0.7 + Math.random() * 1.1),
+            0.9 + Math.random() * 1.1,
+            0.45
+          );
+        }
+      }
+    };
+
+    snowFX.brushDock = function (clientX) {
+      if (!cachedDockRect || snowConfig.opacity <= 0.01) return;
+      const dr = cachedDockRect;
+      if (clientX < dr.left - 12 || clientX > dr.right + 12) return;
+      const u = Math.max(0, Math.min(1, (clientX - dr.left) / dr.width));
+      const c = Math.round(u * (BINS - 1));
+      for (let d = -4; d <= 4; d++) {
+        const bi = c + d;
+        if (bi < 0 || bi >= BINS) continue;
+        const drop = bins[bi] * (0.55 - Math.abs(d) * 0.08);
+        if (drop > 0.05) {
+          bins[bi] = Math.max(0, bins[bi] - drop);
+          if (Math.random() < 0.45) {
+            const px = dr.left + (bi / (BINS - 1)) * dr.width;
+            spawnPuff(px, dr.top - bins[bi] - 1, (Math.random() - 0.5) * 1.6, -(0.8 + Math.random() * 1.3), 1.0 + Math.random() * 1.4, 0.72);
+          }
+        }
+      }
+    };
+
+    snowFX.gust = function (dir) {
+      windGust = Math.max(-2.4, Math.min(2.4, windGust - dir * 1.65));
+      if (!cachedDockRect || snowConfig.opacity <= 0.01) return;
+      const dr = cachedDockRect;
+      for (let i = 2; i < BINS - 2; i += 4) {
+        if (bins[i] > 1.2 && Math.random() < 0.6) {
+          const loss = Math.min(bins[i] * 0.22, 0.9);
+          bins[i] -= loss;
+          const px = dr.left + (i / (BINS - 1)) * dr.width;
+          spawnPuff(px, dr.top - bins[i] - 1, -dir * (1.2 + Math.random() * 1.6), -(0.6 + Math.random() * 1.0), 1.0 + Math.random() * 1.2, 0.62);
+        }
+      }
+    };
+
+    snowFX.getDockSnowAvg = function () {
+      let sum = 0;
+      for (let i = 0; i < BINS; i++) sum += bins[i];
+      return sum / BINS;
+    };
+
+    function drawDockSnow(op) {
+      if (!cachedDockRect) return;
+      let maxCur = 0;
+      for (let i = 0; i < BINS; i++) if (bins[i] > maxCur) maxCur = bins[i];
+      if (maxCur < 0.22) return;
+
+      const dr = cachedDockRect;
+      const step = dr.width / (BINS - 1);
+      const baseY = dr.top + 1.2;
+
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, op);
+
+      // 1. 玻璃上緣柔和接觸陰影
+      ctx.beginPath();
+      ctx.moveTo(dr.left, baseY + 1.4);
+      for (let i = 0; i < BINS; i++) {
+        const x = dr.left + i * step;
+        const y = baseY - bins[i] * 0.35 + 1.2;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(dr.right, baseY + 1.4);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(8, 13, 24, 0.26)';
+      ctx.fill();
+
+      // 2. 平滑二次貝茲曲線雪丘本體
+      ctx.beginPath();
+      ctx.moveTo(dr.left, baseY);
+      let prevX = dr.left;
+      let prevY = baseY - bins[0];
+      ctx.lineTo(prevX, prevY);
+      for (let i = 1; i < BINS - 1; i++) {
+        const cx = dr.left + i * step;
+        const cy = baseY - bins[i];
+        const nx = dr.left + (i + 1) * step;
+        const ny = baseY - bins[i + 1];
+        const midX = (cx + nx) * 0.5;
+        const midY = (cy + ny) * 0.5;
+        ctx.quadraticCurveTo(cx, cy, midX, midY);
+      }
+      ctx.lineTo(dr.right, baseY - bins[BINS - 1]);
+      ctx.lineTo(dr.right, baseY + 0.8);
+      ctx.quadraticCurveTo(dr.left + dr.width * 0.5, baseY + 1.6, dr.left, baseY + 0.8);
+      ctx.closePath();
+
+      const grad = ctx.createLinearGradient(0, baseY - maxCur - 1, 0, baseY + 1.5);
+      grad.addColorStop(0, 'rgba(255, 254, 250, 0.96)');
+      grad.addColorStop(0.55, 'rgba(232, 241, 254, 0.86)');
+      grad.addColorStop(1, 'rgba(255, 234, 196, 0.34)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // 3. 雪稜頂部微光描線與星點霜晶閃爍
+      ctx.beginPath();
+      ctx.moveTo(dr.left + step, baseY - bins[1]);
+      for (let i = 2; i < BINS - 1; i++) {
+        const cx = dr.left + i * step;
+        const cy = baseY - bins[i];
+        ctx.lineTo(cx, cy);
+      }
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      for (let i = 5; i < BINS - 5; i += 8) {
+        if (bins[i] < 1.6) continue;
+        const twinkle = 0.25 + 0.55 * Math.pow(Math.sin(frameCount * 0.045 + i * 1.7), 2);
+        const gx = dr.left + i * step;
+        const gy = baseY - bins[i] * 0.65;
+        ctx.beginPath();
+        ctx.arc(gx, gy, 1.05, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 250, 235, ${twinkle.toFixed(2)})`;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
 
     function tick() {
       if (document.hidden) { rafId = null; return; }
+      frameCount++;
+      if (frameCount % 20 === 0) measureDock();
       ctx.clearRect(0, 0, w, h);
+
+      windGust *= 0.94;
+      if (Math.abs(windGust) < 0.01) windGust = 0;
+
       if (snowConfig.opacity > 0.01) {
         const sp = snowConfig.speed;
+        const op = snowConfig.opacity;
+        const dr = cachedDockRect;
+
+        // 細雪微幅自然沉降，讓開啟 5–15 秒內即呈現柔美不均勻積雪輪廓
+        if (dr && frameCount % 2 === 0) {
+          const settle = 0.014 * sp * Math.min(1.3, op);
+          for (let i = 1; i < BINS - 1; i++) {
+            const cap = MAX_SNOW_H * edgeProfile[i] * driftBias[i];
+            if (bins[i] < cap) {
+              bins[i] = Math.min(cap, bins[i] + settle * edgeProfile[i] * driftBias[i]);
+            }
+          }
+        }
+
         for (const f of flakes) {
           f.phase += 0.015 * sp;
+          const prevY = f.y;
           f.y += f.vy * sp;
-          f.x += (f.vx + Math.sin(f.phase) * 0.16) * sp;
+          f.x += (f.vx + Math.sin(f.phase) * 0.18 + windGust) * sp;
+
+          // 偵測雪花降落到「底部液態玻璃」上緣並自然堆積
+          if (dr && f.x >= dr.left && f.x <= dr.right) {
+            const u = (f.x - dr.left) / dr.width;
+            const bi = Math.min(BINS - 1, Math.max(0, Math.round(u * (BINS - 1))));
+            const surfaceY = dr.top - bins[bi];
+            if (prevY <= surfaceY + 2 && f.y >= surfaceY) {
+              if (Math.random() < 0.80) {
+                depositSnow(bi, (1.15 + f.r * 0.58) * Math.min(1.35, op));
+                if (Math.random() < 0.40) {
+                  spawnPuff(f.x, surfaceY - 1, (Math.random() - 0.5) * 0.55, -0.5, 0.95, 0.60);
+                }
+                f.y = -4 - Math.random() * 14;
+                f.x = Math.random() * w;
+                continue;
+              }
+            }
+          }
+
           if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
           if (f.x > w + 4) f.x = -4;
           if (f.x < -4) f.x = w + 4;
+
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 250, 240, ${Math.min(1, f.a * snowConfig.opacity)})`;
+          ctx.fillStyle = `rgba(255, 250, 240, ${Math.min(1, f.a * op)})`;
           ctx.fill();
         }
+
+        if (frameCount % 3 === 0) relaxSnow();
+        drawDockSnow(op);
+
+        // 繪製震落／拂起的雪粉粒子
+        for (let i = puffs.length - 1; i >= 0; i--) {
+          const p = puffs[i];
+          p.x += p.vx + windGust * 0.35;
+          p.y += p.vy;
+          p.vy += 0.045;
+          p.vx *= 0.985;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            puffs.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * (0.6 + 0.4 * p.life), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 252, 244, ${Math.min(1, p.a * p.life * op)})`;
+          ctx.fill();
+        }
+      } else {
+        // 雪花關閉時逐漸融去積雪
+        for (let i = 0; i < BINS; i++) bins[i] *= 0.9;
+        puffs.length = 0;
       }
+
       rafId = requestAnimationFrame(tick);
     }
 
@@ -224,9 +536,22 @@
   document.querySelectorAll('.taisho-nav-tab, .desktop-nav-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       haptic(5);
+      if (btn.classList.contains('taisho-nav-tab')) {
+        const rect = btn.getBoundingClientRect();
+        snowFX.shakeDock(rect.left + rect.width * 0.5, 1.0);
+      }
       switchTab(btn.dataset.tab);
     });
   });
+
+  // 手指在底部液態玻璃上緣輕刷時，可即時把積雪拂飛
+  bottomTaishoNav?.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 1) snowFX.brushDock(e.touches[0].clientX);
+  }, { passive: true });
+  bottomTaishoNav?.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse' && e.buttons === 0) return;
+    snowFX.brushDock(e.clientX);
+  }, { passive: true });
 
   document.querySelectorAll('#pocket-sub-nav .pocket-sub-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -568,45 +893,233 @@
     nextTimeEl.textContent = nextItem?.time || '';
   }
 
-  function selectDay(dIdx) {
-    currentDay = Math.max(0, Math.min(tripDays.length - 1, dIdx));
+  let suppressNextTimelineClick = false;
+
+  function selectDay(dIdx, animateDir = 0) {
+    const prevDay = currentDay;
+    const clamped = Math.max(0, Math.min(tripDays.length - 1, dIdx));
+    const dir = animateDir !== 0 ? animateDir : (clamped > prevDay ? 1 : (clamped < prevDay ? -1 : 0));
+    currentDay = clamped;
+
     document.querySelectorAll('#day-strip .day-btn').forEach((btn) => {
       const match = Number(btn.dataset.day) === currentDay;
       btn.classList.toggle('active', match);
       btn.setAttribute('aria-selected', String(match));
+      btn.classList.remove('just-selected');
+      if (match && dir !== 0) {
+        void btn.offsetWidth;
+        btn.classList.add('just-selected');
+      }
     });
-    renderTimeline();
+
+    renderTimeline(dir);
+
+    if (dir !== 0) {
+      const bar = document.querySelector('#timeline-swipe-stage .day-chapter-bar');
+      if (bar) {
+        bar.classList.remove('slide-in-next', 'slide-in-prev');
+        void bar.offsetWidth;
+        bar.classList.add(dir > 0 ? 'slide-in-next' : 'slide-in-prev');
+      }
+      snowFX.gust(dir);
+    }
   }
 
   document.querySelectorAll('#day-strip .day-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      const target = Number(btn.dataset.day);
+      if (target === currentDay) return;
       haptic(5);
-      selectDay(Number(btn.dataset.day));
+      selectDay(target);
     });
   });
 
-  // 左右滑動切換天數
+  // iOS 26 / Linear 風格跟手物理左右滑動換天（即時位移＋橡皮筋邊界阻尼＋邊緣預覽氣囊＋卡片錯落彈入）
   (function initDaySwipe() {
     const zone = document.getElementById('timeline-swipe-zone');
-    if (!zone) return;
-    let startX = 0, startY = 0;
+    const stage = document.getElementById('timeline-swipe-stage');
+    const pill = document.getElementById('swipe-edge-pill');
+    if (!zone || !stage) return;
+
+    const COMMIT_PX = 54;
+    const VELOCITY_COMMIT = 0.42; // px/ms
+
+    let tracking = false;
+    let lockedAxis = null; // 'x' | 'y' | null
+    let startX = 0;
+    let startY = 0;
+    let lastDx = 0;
+    let startTime = 0;
+    let crossedReady = false;
+    let isCommitting = false;
+
+    function rubberBand(dx) {
+      const abs = Math.abs(dx);
+      return Math.sign(dx) * (1 - 1 / (abs / 90 + 1)) * 42;
+    }
+
+    function hidePill() {
+      if (!pill) return;
+      pill.classList.remove('visible', 'is-ready', 'is-edge', 'from-left', 'from-right');
+      pill.style.transform = '';
+    }
+
+    function updateEdgePill(dx, targetDay, canSwitch, ready) {
+      if (!pill) return;
+      const abs = Math.abs(dx);
+      if (abs < 20) { hidePill(); return; }
+      const fromRight = dx < 0;
+      pill.classList.toggle('from-right', fromRight);
+      pill.classList.toggle('from-left', !fromRight);
+      pill.classList.add('visible');
+      pill.classList.toggle('is-ready', canSwitch && ready);
+      pill.classList.toggle('is-edge', !canSwitch);
+
+      if (!canSwitch) {
+        pill.textContent = fromRight ? '已是最終日' : '已是首日';
+      } else {
+        const dObj = tripDays[targetDay];
+        const shortTheme = (dObj?.themeTitle || '').split('·')[0].trim();
+        pill.textContent = fromRight
+          ? `${dObj?.label || `Day ${targetDay + 1}`}${shortTheme ? ` · ${shortTheme}` : ''} →`
+          : `← ${dObj?.label || `Day ${targetDay + 1}`}${shortTheme ? ` · ${shortTheme}` : ''}`;
+      }
+      const p = Math.min(1, (abs - 20) / 56);
+      const scale = 0.86 + p * 0.16 + (canSwitch && ready ? 0.04 : 0);
+      const nudge = (fromRight ? -1 : 1) * (p * 6);
+      pill.style.transform = `translate3d(${nudge.toFixed(1)}px, -50%, 0) scale(${scale.toFixed(3)})`;
+    }
+
+    function beginDrag(x, y) {
+      if (isCommitting) return;
+      tracking = true;
+      lockedAxis = null;
+      startX = x;
+      startY = y;
+      lastDx = 0;
+      startTime = performance.now();
+      crossedReady = false;
+      stage.classList.remove('is-snapping', 'is-exiting');
+    }
+
+    function moveDrag(x, y, preventDefaultFn) {
+      if (!tracking || isCommitting) return;
+      const dx = x - startX;
+      const dy = y - startY;
+
+      if (!lockedAxis) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 1.05) {
+          lockedAxis = 'y';
+          tracking = false;
+          return;
+        }
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.12) {
+          lockedAxis = 'x';
+        } else {
+          return;
+        }
+      }
+
+      if (lockedAxis !== 'x') return;
+      if (preventDefaultFn) preventDefaultFn();
+
+      lastDx = dx;
+      const wantsNext = dx < 0;
+      const canSwitch = wantsNext ? currentDay < tripDays.length - 1 : currentDay > 0;
+      const targetDay = wantsNext ? currentDay + 1 : currentDay - 1;
+
+      const visualX = canSwitch
+        ? Math.max(-132, Math.min(132, dx * 0.68))
+        : rubberBand(dx);
+      const progress = Math.min(1, Math.abs(visualX) / 110);
+      const scale = 1 - progress * 0.022;
+      stage.style.transform = `translate3d(${visualX.toFixed(1)}px, 0, 0) scale(${scale.toFixed(4)})`;
+
+      const ready = canSwitch && Math.abs(dx) >= COMMIT_PX;
+      if (ready && !crossedReady) {
+        crossedReady = true;
+        haptic(4);
+      } else if (!ready && crossedReady) {
+        crossedReady = false;
+      }
+      updateEdgePill(dx, targetDay, canSwitch, ready);
+    }
+
+    function endDrag() {
+      if (!tracking) return;
+      tracking = false;
+
+      if (lockedAxis !== 'x') {
+        lockedAxis = null;
+        return;
+      }
+
+      suppressNextTimelineClick = true;
+      setTimeout(() => { suppressNextTimelineClick = false; }, 120);
+
+      const elapsed = Math.max(1, performance.now() - startTime);
+      const velocity = Math.abs(lastDx) / elapsed;
+      const wantsNext = lastDx < 0;
+      const canSwitch = wantsNext ? currentDay < tripDays.length - 1 : currentDay > 0;
+      const shouldCommit = canSwitch && (Math.abs(lastDx) >= COMMIT_PX || (Math.abs(lastDx) >= 28 && velocity >= VELOCITY_COMMIT));
+
+      hidePill();
+
+      if (shouldCommit) {
+        isCommitting = true;
+        const dir = wantsNext ? 1 : -1;
+        const targetDay = currentDay + dir;
+        haptic(6);
+
+        stage.classList.add('is-exiting');
+        stage.style.transform = `translate3d(${dir > 0 ? -96 : 96}px, 0, 0) scale(0.975)`;
+
+        setTimeout(() => {
+          stage.classList.remove('is-exiting', 'is-snapping');
+          stage.style.transform = '';
+          selectDay(targetDay, dir);
+          isCommitting = false;
+        }, 120);
+      } else {
+        stage.classList.add('is-snapping');
+        stage.style.transform = 'translate3d(0, 0, 0) scale(1)';
+        setTimeout(() => {
+          stage.classList.remove('is-snapping');
+          stage.style.transform = '';
+        }, 340);
+      }
+      lockedAxis = null;
+    }
+
+    // 手機觸控跟手監聽
     zone.addEventListener('touchstart', (e) => {
       if (e.touches.length !== 1) return;
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
+      if (e.target.closest('button, a, input, textarea')) return;
+      beginDrag(e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: true });
-    zone.addEventListener('touchend', (e) => {
-      if (!e.changedTouches.length) return;
-      const dx = e.changedTouches[0].clientX - startX;
-      const dy = e.changedTouches[0].clientY - startY;
-      if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        if (dx < 0 && currentDay < tripDays.length - 1) { haptic(5); selectDay(currentDay + 1); }
-        else if (dx > 0 && currentDay > 0) { haptic(5); selectDay(currentDay - 1); }
-      }
-    }, { passive: true });
+    zone.addEventListener('touchmove', (e) => {
+      if (!tracking || e.touches.length !== 1) return;
+      moveDrag(e.touches[0].clientX, e.touches[0].clientY, () => {
+        if (e.cancelable) e.preventDefault();
+      });
+    }, { passive: false });
+    zone.addEventListener('touchend', endDrag, { passive: true });
+    zone.addEventListener('touchcancel', endDrag, { passive: true });
+
+    // 桌機滑鼠橫向拖曳支援（方便預覽直接滑動測試）
+    zone.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      if (e.target.closest('button, a, input, textarea')) return;
+      beginDrag(e.clientX, e.clientY);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!tracking) return;
+      moveDrag(e.clientX, e.clientY, () => e.preventDefault());
+    });
+    window.addEventListener('mouseup', endDrag);
   })();
 
-  function renderTimeline() {
+  function renderTimeline(animateDir = 0) {
     const list = document.getElementById('timeline-list');
     const chapterEl = document.getElementById('day-chapter-title');
     const addLabel = document.getElementById('btn-add-itinerary-label');
@@ -616,6 +1129,8 @@
     const defDay = (DATA.days || [])[currentDay];
     if (chapterEl) chapterEl.textContent = `${dayData.label} (${dayData.dateStr}) · ${dayData.themeTitle || defDay?.themeTitle || ''}`;
     if (addLabel) addLabel.textContent = `新增 ${dayData.label} 行程景點`;
+
+    list.classList.remove('enter-next', 'enter-prev');
 
     if (!dayData.items || dayData.items.length === 0) {
       list.innerHTML = '<div class="taisho-card" style="padding:24px;text-align:center;color:var(--text-sub);">尚無行程，點下方按鈕或從「探店」名單一鍵排入！</div>';
@@ -642,7 +1157,7 @@
       const showTag = tag && tag !== '一般' && tag !== '一般行程';
 
       return `
-        <article class="tl-item ${itemCls}" data-idx="${idx}">
+        <article class="tl-item ${itemCls}" data-idx="${idx}" style="--stagger-i:${Math.min(idx, 7)}">
           <div class="tl-dot" aria-hidden="true"></div>
           <div class="taisho-card tl-card">
             <div class="tl-top">
@@ -666,9 +1181,15 @@
         </article>
       `;
     }).join('');
+
+    if (animateDir !== 0) {
+      void list.offsetWidth;
+      list.classList.add(animateDir > 0 ? 'enter-next' : 'enter-prev');
+    }
   }
 
   document.getElementById('timeline-list')?.addEventListener('click', (e) => {
+    if (suppressNextTimelineClick) return;
     const moveBtn = e.target.closest('[data-tl-move]');
     if (moveBtn) {
       e.stopPropagation();

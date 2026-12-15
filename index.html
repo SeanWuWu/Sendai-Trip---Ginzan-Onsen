@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#131922" />
   <meta name="description" content="2027年3月仙台、松島海岸與銀山溫泉 5天4夜雙人隨身旅誌：大正浪漫琥珀金琉璃風格、探店口袋名單、銀山接駁互動時間軸、日語語音指差卡與共同記帳。" />
-  <meta property="og:title" content="仙台・銀山溫泉 雙人旅誌｜大正浪漫 v3.0" />
+  <meta property="og:title" content="仙台・銀山溫泉 雙人旅誌｜大正浪漫 v3.1" />
   <meta property="og:description" content="5天4夜日本東北雙人旅冊｜行程時間軸、探店名單、共同記帳、票券與銀山無縫接駁" />
   <meta property="og:type" content="website" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-  <title>仙台・銀山溫泉 雙人旅誌｜大正雲端同步版 v3.0</title>
+  <title>仙台・銀山溫泉 雙人旅誌｜大正雲端同步版 v3.1</title>
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
@@ -28,7 +28,7 @@
   <div class="app-bg-fixed-layer" aria-hidden="true"></div>
   <div class="app-bg-grain" aria-hidden="true"></div>
 
-  <!-- 省電落雪動畫 Canvas（背景分頁與減少動態模式自動暫停） -->
+  <!-- 省電落雪動畫＋底部玻璃互動積雪 Canvas（背景分頁與減少動態模式自動暫停） -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
   <div class="app-shell">
@@ -54,7 +54,7 @@
         </button>
 
         <span class="capsule-divider" aria-hidden="true"></span>
-        <span class="capsule-ver">v3.0</span>
+        <span class="capsule-ver">v3.1</span>
       </div>
 
       <!-- 桌機版頂部 4 主分頁導覽 -->
@@ -162,19 +162,21 @@
             </div>
           </aside>
 
-          <!-- 右欄：當日篇章與和風時間軸（支援左右滑動換天） -->
-          <div id="timeline-swipe-zone">
-            <div class="day-chapter-bar">
-              <span class="day-chapter-title" id="day-chapter-title">Day 1 · 抵達杜之都</span>
-              <span class="day-chapter-hint">點卡片展開 · 可左右滑動</span>
+          <!-- 右欄：當日篇章與和風時間軸（支援跟手物理滑動＋彈性邊界切換天數） -->
+          <div id="timeline-swipe-zone" class="timeline-swipe-zone">
+            <div class="timeline-swipe-stage" id="timeline-swipe-stage">
+              <div class="day-chapter-bar">
+                <span class="day-chapter-title" id="day-chapter-title">Day 1 · 抵達杜之都</span>
+              </div>
+
+              <div class="timeline-list" id="timeline-list"></div>
+
+              <button type="button" class="full-add-btn" id="btn-add-itinerary">
+                <svg class="taisho-svg-icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span id="btn-add-itinerary-label">新增 Day 1 行程景點</span>
+              </button>
             </div>
-
-            <div class="timeline-list" id="timeline-list"></div>
-
-            <button type="button" class="full-add-btn" id="btn-add-itinerary">
-              <svg class="taisho-svg-icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              <span id="btn-add-itinerary-label">新增 Day 1 行程景點</span>
-            </button>
+            <div class="swipe-edge-pill" id="swipe-edge-pill" aria-hidden="true"></div>
           </div>
         </div>
       </section>
