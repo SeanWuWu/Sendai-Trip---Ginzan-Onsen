@@ -83,14 +83,18 @@
       </button>
     </header>
 
-    <!-- 頁首大正詩意大標（單一語意 H1） -->
+    <!-- 頁首大正詩意大標（緊湊雙欄排版：左側大標、右側路線摘要） -->
     <section class="taisho-hero" aria-label="旅程總覽">
-      <div class="hero-eyebrow">SENDAI &amp; GINZAN ONSEN · 2027</div>
-      <div class="hero-title-row">
-        <h1 class="hero-title">仙台・銀山溫泉</h1>
+      <div class="hero-eyebrow-row">
+        <span class="hero-eyebrow">SENDAI &amp; GINZAN · 2027</span>
         <span class="hero-days-tag">5天4夜 雙人行</span>
       </div>
-      <p class="hero-route-line">仙台機場 · 仙台車站 · 松島海岸 · 御宿やなだ屋 · 青葉城</p>
+      <div class="hero-title-row">
+        <h1 class="hero-title">仙台・銀山溫泉</h1>
+        <p class="hero-route-aside">
+          <span class="route-seg">仙台機場 · 仙台車站 · 松島海岸</span><span class="route-sep"> · </span><span class="route-seg">御宿やなだ屋 · 青葉城</span>
+        </p>
+      </div>
     </section>
 
     <main class="main-content">
@@ -102,17 +106,15 @@
           <aside class="itinerary-sidebar">
             <!-- 現場智慧感知卡 (Now & Next) -->
             <article class="now-next-card" id="now-next-card">
-              <div class="now-header">
-                <span class="now-kicker" id="now-kicker">COUNTDOWN</span>
-                <a id="now-map-link" href="https://www.google.com/maps/search/?api=1&query=Sendai+Airport" target="_blank" rel="noopener" class="taisho-action-btn" title="開啟 Google 地圖導航" aria-label="開啟目前景點地圖">
-                  <!-- 和洋立體：水滴地圖 -->
-                  <svg class="taisho-svg-icon" viewBox="0 0 24 24">
-                    <ellipse cx="12" cy="21" rx="4.5" ry="1.5" opacity="0.6"/>
-                    <path d="M12 2c-4 0-7 3-7 7 0 4.8 7 11.2 7 11.2S19 13.8 19 9c0-4-3-7-7-7z" fill="rgba(226,166,84,0.22)"/>
-                    <circle cx="12" cy="9" r="2.6" fill="#131922"/>
-                  </svg>
-                </a>
-              </div>
+              <a id="now-map-link" href="https://www.google.com/maps/search/?api=1&query=Sendai+Airport" target="_blank" rel="noopener" class="taisho-action-btn now-map-fab" title="開啟 Google 地圖導航" aria-label="開啟目前景點地圖">
+                <!-- 和洋立體：水滴地圖 -->
+                <svg class="taisho-svg-icon" viewBox="0 0 24 24">
+                  <ellipse cx="12" cy="21" rx="4.5" ry="1.5" opacity="0.6"/>
+                  <path d="M12 2c-4 0-7 3-7 7 0 4.8 7 11.2 7 11.2S19 13.8 19 9c0-4-3-7-7-7z" fill="rgba(226,166,84,0.22)"/>
+                  <circle cx="12" cy="9" r="2.6" fill="#131922"/>
+                </svg>
+              </a>
+              <div class="now-kicker" id="now-kicker">COUNTDOWN</div>
               <div class="now-title-row">
                 <div>
                   <h2 class="now-title" id="now-spot-title">載入旅程動態中...</h2>

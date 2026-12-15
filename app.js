@@ -158,13 +158,14 @@
     let w = (canvas.width = window.innerWidth);
     let h = (canvas.height = window.innerHeight);
     let rafId = null;
-    const flakes = Array.from({ length: 28 }, () => ({
+    const flakes = Array.from({ length: 32 }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
-      r: Math.random() * 1.8 + 0.6,
-      vy: Math.random() * 0.45 + 0.22,
-      vx: (Math.random() - 0.5) * 0.25,
-      a: Math.random() * 0.36 + 0.14
+      r: Math.random() * 2.1 + 0.8,
+      vy: Math.random() * 0.48 + 0.24,
+      vx: (Math.random() - 0.5) * 0.24,
+      phase: Math.random() * Math.PI * 2,
+      a: Math.random() * 0.40 + 0.20
     }));
 
     window.addEventListener('resize', () => {
@@ -176,14 +177,15 @@
       if (document.hidden) { rafId = null; return; }
       ctx.clearRect(0, 0, w, h);
       for (const f of flakes) {
+        f.phase += 0.015;
         f.y += f.vy;
-        f.x += f.vx;
-        if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
-        if (f.x > w) f.x = 0;
-        if (f.x < 0) f.x = w;
+        f.x += f.vx + Math.sin(f.phase) * 0.16;
+        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+        if (f.x > w + 4) f.x = -4;
+        if (f.x < -4) f.x = w + 4;
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 248, 236, ${f.a})`;
+        ctx.fillStyle = `rgba(255, 250, 240, ${f.a})`;
         ctx.fill();
       }
       rafId = requestAnimationFrame(tick);
