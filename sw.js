@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sendai-trip-v3.9';
+const CACHE_NAME = 'sendai-trip-v3.10';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,8 @@ const ASSETS = [
   './data.js',
   './app.js',
   './ginzan-bg-opt.jpg',
+  './badge-taiwan.webp',
+  './badge-sendai.webp',
   './manifest.json',
   './icon.png',
   './apple-touch-icon.png',

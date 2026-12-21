@@ -1491,9 +1491,12 @@
       const [dStr, iStr] = editId.split('_');
       targetDay = Number(dStr);
       const iIdx = Number(iStr);
-      record.id = tripDays[targetDay]?.items?.[iIdx]?.id || record.id;
+      const prevItem = tripDays[targetDay]?.items?.[iIdx];
+      record.id = prevItem?.id || record.id;
+      if (tlModalTag === '航班' || (prevItem?.flight && tlModalTag === prevItem?.tag)) record.flight = true;
       tripDays[targetDay].items[iIdx] = record;
     } else {
+      if (tlModalTag === '航班') record.flight = true;
       tripDays[currentDay].items.push(record);
     }
     sortDayItems(targetDay);
@@ -2043,6 +2046,17 @@
     if (!skipCloud) scheduleCloudPush();
   }
 
+  function getStationBadge(city, timeStr) {
+    const s = `${city || ''} ${timeStr || ''}`;
+    if (/台北|臺北|桃園|台灣|臺灣|TPE/i.test(s)) {
+      return { src: './badge-taiwan.webp', alt: '臺灣 TAIWAN 徽章' };
+    }
+    if (/仙台|仙臺|宮城|SDJ/i.test(s)) {
+      return { src: './badge-sendai.webp', alt: '仙臺 SENDAI 徽章' };
+    }
+    return null;
+  }
+
   function renderTickets() {
     const box = document.getElementById('tickets-list');
     if (!box) return;
@@ -2055,6 +2069,8 @@
       const isFlight = /航空|JX|飛行|機場|TPE|SDJ|FLIGHT|班機/i.test(joined);
       const arcD = isFlight ? 'M 10 34 Q 62 2 114 34' : 'M 10 26 L 114 26';
       const dotY = isFlight ? 34 : 26;
+      const fromBadge = getStationBadge(t.fromCity, t.fromTime);
+      const toBadge = getStationBadge(t.toCity, t.toTime);
       const moverSvg = isFlight
         ? `<svg class="flighty-plane-mover" viewBox="-11 -10 22 20" aria-hidden="true">
              <path class="flighty-plane-icon" d="M 8 0 L 2.4 -1.4 L -3.4 -8.2 L -5.4 -8.2 L -2.6 -1.5 L -6.8 -1.1 L -8.6 -3.5 L -10 -3.5 L -8.6 0 L -10 3.5 L -8.6 3.5 L -6.8 1.1 L -2.6 1.5 L -5.4 8.2 L -3.4 8.2 L 2.4 1.4 Z"/>
@@ -2070,7 +2086,8 @@
           <span class="ticket-code">${escHtml(t.code || 'PASS')}</span>
         </div>
         <div class="ticket-route">
-          <div class="station-col">
+          <div class="station-col ${fromBadge ? 'has-badge' : ''}">
+            ${fromBadge ? `<div class="station-badge-wrap"><img class="station-badge-img" src="${fromBadge.src}" alt="${fromBadge.alt}" loading="lazy" decoding="async" /></div>` : ''}
             <div class="station-city">${escHtml(t.fromCity || '出發')}</div>
             <div class="station-time">${escHtml(t.fromTime || '')}</div>
           </div>
@@ -2088,7 +2105,8 @@
             </div>
             <span class="route-dur">${escHtml(t.duration || '直達')}</span>
           </div>
-          <div class="station-col">
+          <div class="station-col ${toBadge ? 'has-badge' : ''}">
+            ${toBadge ? `<div class="station-badge-wrap"><img class="station-badge-img" src="${toBadge.src}" alt="${toBadge.alt}" loading="lazy" decoding="async" /></div>` : ''}
             <div class="station-city">${escHtml(t.toCity || '抵達')}</div>
             <div class="station-time">${escHtml(t.toTime || '')}</div>
           </div>
