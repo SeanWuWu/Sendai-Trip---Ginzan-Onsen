@@ -1324,6 +1324,19 @@
     window.addEventListener('mouseup', endDrag);
   })();
 
+  function formatTlTimeRail(rawTime) {
+    const clean = String(rawTime || '').trim();
+    if (!clean) return '<span class="tl-time-single">待定</span>';
+    const m = clean.match(/^(\d{1,2}[:：]\d{2})\s*[—–~～\-－]\s*(\d{1,2}[:：]\d{2})$/);
+    if (m) {
+      return `<span class="tl-time-start">${escHtml(m[1].replace('：', ':'))}</span><span class="tl-time-end">${escHtml(m[2].replace('：', ':'))}</span>`;
+    }
+    if (/^\d{1,2}[:：]\d{2}$/.test(clean)) {
+      return `<span class="tl-time-start">${escHtml(clean.replace('：', ':'))}</span>`;
+    }
+    return `<span class="tl-time-single">${escHtml(clean)}</span>`;
+  }
+
   function renderTimeline(animateDir = 0) {
     const list = document.getElementById('timeline-list');
     const chapterEl = document.getElementById('day-chapter-title');
@@ -1338,9 +1351,11 @@
     list.classList.remove('enter-next', 'enter-prev');
 
     if (!dayData.items || dayData.items.length === 0) {
+      list.classList.add('is-empty');
       list.innerHTML = '<div class="taisho-card" style="padding:24px;text-align:center;color:var(--text-sub);">尚無行程，點下方按鈕或從「探店」名單一鍵排入！</div>';
       return;
     }
+    list.classList.remove('is-empty');
 
     list.innerHTML = dayData.items.map((item, idx) => {
       const tag = item.tag || '';
@@ -1363,13 +1378,13 @@
 
       return `
         <article class="tl-item ${itemCls}" data-idx="${idx}" style="--stagger-i:${Math.min(idx, 7)}">
-          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-rail-time">${formatTlTimeRail(item.time)}</div>
+          <div class="tl-rail-axis" aria-hidden="true"><div class="tl-dot"></div></div>
           <div class="taisho-card tl-card">
-            <div class="tl-top">
-              <span class="tl-time">${escHtml(item.time || '待定時間')}</span>
+            <div class="tl-head">
+              <h3 class="tl-title">${escHtml(item.title)}</h3>
               ${showTag ? `<span class="tl-tag ${tagCls}">${catIcon}<span>${escHtml(tag)}</span></span>` : ''}
             </div>
-            <h3 class="tl-title">${escHtml(item.title)}</h3>
             ${item.note ? `<p class="tl-note">${escHtml(item.note)}</p>` : ''}
             <div class="tl-actions">
               <div class="btn-group">
