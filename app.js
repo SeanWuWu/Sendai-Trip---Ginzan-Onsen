@@ -757,11 +757,14 @@
     snowFX.brushDock(e.clientX);
   }, { passive: true });
 
-  document.querySelectorAll('#pocket-sub-nav .pocket-sub-tab').forEach((btn) => {
+  const pocketSubNav = document.getElementById('pocket-sub-nav');
+  const pocketSubBtns = Array.from(document.querySelectorAll('#pocket-sub-nav .pocket-sub-tab'));
+  pocketSubBtns.forEach((btn, idx) => {
     btn.addEventListener('click', () => {
       haptic(5);
       const sub = btn.dataset.sub;
-      document.querySelectorAll('#pocket-sub-nav .pocket-sub-tab').forEach((b) => {
+      if (pocketSubNav) pocketSubNav.style.setProperty('--pocket-idx', String(idx));
+      pocketSubBtns.forEach((b) => {
         const isMatch = b === btn;
         b.classList.toggle('active', isMatch);
         b.setAttribute('aria-selected', String(isMatch));
