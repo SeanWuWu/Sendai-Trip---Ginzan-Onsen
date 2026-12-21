@@ -1114,22 +1114,22 @@ body.modal-open .main-content {
 }
 
 /* ==========================================================================
-   和風時間軸（左側獨立時間欄＋發光金點軸線＋收斂通透卡片）
+   和風時間軸（左側金線發光點 ＋ 右側框外時間列置於卡片之間 ＋ 純淨收斂卡片）
    ========================================================================== */
 .timeline-list {
   position: relative;
-  padding-left: 0;
+  padding-left: 22px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 13px;
 }
 
 .timeline-list::before {
   content: '';
   position: absolute;
-  left: 58.25px;
-  top: 18px;
-  bottom: 18px;
+  left: 6.25px;
+  top: 11px;
+  bottom: 14px;
   width: 1.5px;
   background: linear-gradient(180deg, var(--amber) 0%, rgba(226, 166, 84, 0.22) 100%);
 }
@@ -1140,10 +1140,6 @@ body.modal-open .main-content {
 
 .tl-item {
   position: relative;
-  display: grid;
-  grid-template-columns: 48px 22px minmax(0, 1fr);
-  column-gap: 0;
-  align-items: start;
 }
 
 /* 僅動畫 GPU transform（完全不動 opacity），確保毛玻璃零閃爍 */
@@ -1167,72 +1163,10 @@ body.modal-open .main-content {
   100% { transform: translate3d(0, 0, 0) scale(1); }
 }
 
-/* 左側獨立時間軸欄（移出卡片外框，醒目凸顯起迄時間） */
-.tl-rail-time {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  padding: 10px 4px 0 0;
-  cursor: pointer;
-  user-select: none;
-}
-
-.tl-time-start {
-  font-family: var(--font-mono);
-  font-size: calc(14px * var(--font-scale));
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  color: var(--amber-bright);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92), 0 0 12px rgba(226, 166, 84, 0.38);
-  white-space: nowrap;
-}
-
-.tl-time-end {
-  font-family: var(--font-mono);
-  font-size: calc(11px * var(--font-scale));
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums;
-  color: rgba(236, 214, 176, 0.78);
-  margin-top: 3px;
-  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.92);
-  white-space: nowrap;
-}
-
-.tl-time-single {
-  font-size: calc(11.5px * var(--font-scale));
-  font-weight: 700;
-  line-height: 1.25;
-  color: var(--amber-bright);
-  text-align: right;
-  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.92);
-}
-
-.tl-item.is-flight .tl-time-start {
-  color: #FFE0DA;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92), 0 0 12px rgba(214, 99, 90, 0.45);
-}
-
-.tl-item.is-hotel .tl-time-start {
-  color: #D2F7E2;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92), 0 0 12px rgba(78, 155, 118, 0.45);
-}
-
-.tl-item.expanded .tl-time-start {
-  color: #FFF6DD;
-}
-
-.tl-rail-axis {
-  display: flex;
-  justify-content: center;
-  padding-top: 13px;
-}
-
 .tl-dot {
-  position: relative;
+  position: absolute;
+  left: -20px;
+  top: 6px;
   width: 10px;
   height: 10px;
   border-radius: 50%;
@@ -1258,6 +1192,45 @@ body.modal-open .main-content {
   transform: scale(1.24);
 }
 
+/* 卡片上緣、點點右側的獨立時間與標籤列（位於卡片框框之間的留白處） */
+.tl-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 22px;
+  margin-bottom: 5px;
+  padding: 0 2px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.tl-time-inline {
+  font-family: var(--font-mono);
+  font-size: calc(13.5px * var(--font-scale));
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--amber-bright);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92), 0 0 12px rgba(226, 166, 84, 0.36);
+  white-space: nowrap;
+}
+
+.tl-item.is-flight .tl-time-inline {
+  color: #FFE0DA;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92), 0 0 12px rgba(214, 99, 90, 0.45);
+}
+
+.tl-item.is-hotel .tl-time-inline {
+  color: #D2F7E2;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92), 0 0 12px rgba(78, 155, 118, 0.45);
+}
+
+.tl-item.expanded .tl-time-inline {
+  color: #FFF6DD;
+}
+
 .tl-card {
   padding: 10px 13px;
   cursor: pointer;
@@ -1269,27 +1242,20 @@ body.modal-open .main-content {
   background: var(--bg-card-hover);
 }
 
-.tl-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-
 .tl-tag {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: var(--radius-pill);
   font-size: var(--fs-micro);
   font-weight: 600;
-  background: rgba(226, 166, 84, 0.16);
-  border: 1px solid rgba(226, 166, 84, 0.30);
+  background: rgba(226, 166, 84, 0.18);
+  border: 1px solid rgba(226, 166, 84, 0.34);
   color: var(--amber-bright);
   white-space: nowrap;
   flex-shrink: 0;
-  margin-top: 1px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
 }
 
 .tl-tag .taisho-svg-icon {
@@ -1299,19 +1265,19 @@ body.modal-open .main-content {
 
 .tl-tag.tag-flight {
   background: var(--vermilion-soft);
-  border-color: rgba(214, 99, 90, 0.44);
+  border-color: rgba(214, 99, 90, 0.46);
   color: #FFD5D0;
 }
 
 .tl-tag.tag-hotel {
   background: var(--pine-soft);
-  border-color: rgba(78, 155, 118, 0.46);
+  border-color: rgba(78, 155, 118, 0.48);
   color: #C7F2DB;
 }
 
 .tl-tag.tag-transit {
   background: var(--sky-soft);
-  border-color: rgba(123, 167, 214, 0.44);
+  border-color: rgba(123, 167, 214, 0.46);
   color: #D2E6FA;
 }
 
@@ -1321,11 +1287,10 @@ body.modal-open .main-content {
   line-height: 1.35;
   color: var(--text-main);
   text-shadow: 0 1px 4px rgba(0, 0, 0, var(--text-shadow-a));
-  min-width: 0;
 }
 
 .tl-note {
-  margin-top: 5px;
+  margin-top: 4px;
   font-size: var(--fs-body);
   line-height: 1.48;
   color: var(--text-sub);
@@ -3764,14 +3729,6 @@ body.modal-open .main-content {
   .itinerary-sidebar {
     position: sticky;
     top: 20px;
-  }
-
-  .tl-item {
-    grid-template-columns: 54px 24px minmax(0, 1fr);
-  }
-
-  .timeline-list::before {
-    left: 65.25px;
   }
 
   .places-grid {
