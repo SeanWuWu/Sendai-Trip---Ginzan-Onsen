@@ -1108,15 +1108,13 @@
     const dir = animateDir !== 0 ? animateDir : (clamped > prevDay ? 1 : (clamped < prevDay ? -1 : 0));
     currentDay = clamped;
 
+    const dayStripEl = document.getElementById('day-strip');
+    if (dayStripEl) dayStripEl.style.setProperty('--day-idx', String(currentDay));
+
     document.querySelectorAll('#day-strip .day-btn').forEach((btn) => {
       const match = Number(btn.dataset.day) === currentDay;
       btn.classList.toggle('active', match);
       btn.setAttribute('aria-selected', String(match));
-      btn.classList.remove('just-selected');
-      if (match && dir !== 0) {
-        void btn.offsetWidth;
-        btn.classList.add('just-selected');
-      }
     });
 
     renderTimeline(dir);
