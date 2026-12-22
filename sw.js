@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sendai-trip-v3.14';
+const CACHE_NAME = 'sendai-trip-v3.15';
 const ASSETS = [
   './',
   './index.html',

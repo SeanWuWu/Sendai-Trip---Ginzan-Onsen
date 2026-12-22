@@ -1400,6 +1400,24 @@
     return clean.replace('：', ':');
   }
 
+  const defaultTagById = {};
+  (DATA.days || []).forEach((d) => {
+    (d.items || []).forEach((it) => { if (it.id && it.tag) defaultTagById[it.id] = it.tag; });
+  });
+
+  function inferItemTag(item) {
+    const raw = String(item?.tag || '').trim();
+    if (raw && raw !== '一般' && raw !== '一般行程') return raw;
+    if (item?.id && defaultTagById[item.id]) return defaultTagById[item.id];
+    const title = String(item?.title || '');
+    if (item?.flight || /航班|起飛|抵達.*機場|JX\d/i.test(title)) return '航班';
+    if (/飯店|御宿|Check-in|退房|入住/i.test(title)) return '住宿';
+    if (/JR|新幹線|Access|迎送車|接駁|巴士|仙石線|仙山線/i.test(title)) return '通勤';
+    if (/早餐|午餐|晚餐|牛舌|海鮮|燒肉|拉麵|蕎麥|朝市|居酒屋|豆腐|抹茶|甜點|咖啡|美食/i.test(title)) return '美食';
+    if (/採買|伴手禮|商店街|唐吉軻德|ドン・キホーテ|PARCO|購物/i.test(title)) return '購物';
+    return '景點';
+  }
+
   function renderTimeline(animateDir = 0, mode = 'tap') {
     const list = document.getElementById('timeline-list');
     const chapterEl = document.getElementById('day-chapter-title');
@@ -1421,11 +1439,11 @@
     list.classList.remove('is-empty');
 
     list.innerHTML = dayData.items.map((item, idx) => {
-      const tag = item.tag || '';
+      const tag = inferItemTag(item);
       const isFlight = !!item.flight || tag.includes('航班');
-      const isHotel = tag.includes('住宿') || (!tag && ((item.title || '').includes('飯店') || (item.title || '').includes('御宿')));
+      const isHotel = tag.includes('住宿');
       const isTransit = tag.includes('通勤') || tag.includes('交通');
-      const isFood = tag.includes('美食') || (!tag && ((item.title || '').includes('餐') || (item.title || '').includes('牛舌')));
+      const isFood = tag.includes('美食');
       const isShop = tag.includes('購物');
 
       const itemCls = isFlight ? 'is-flight' : (isHotel ? 'is-hotel' : '');
@@ -1437,7 +1455,7 @@
       else if (isFood) catIcon = CRAFT.food;
       else if (isShop) catIcon = CRAFT.shop;
 
-      const showTag = tag && tag !== '一般' && tag !== '一般行程';
+      const showTag = !!tag;
 
       return `
         <article class="tl-item ${itemCls}" data-idx="${idx}" style="--stagger-i:${Math.min(idx, 6)}">
@@ -1541,7 +1559,7 @@
     document.getElementById('tl-input-title').value = item.title || '';
     document.getElementById('tl-input-note').value = item.note || '';
     document.getElementById('tl-input-q').value = item.q || '';
-    setTlTag(item.tag || '景點');
+    setTlTag(inferItemTag(item));
     openModal('modal-itinerary');
   }
 
@@ -1613,11 +1631,14 @@
     const visitedCount = all.filter((p) => visitedSet.has(p.id)).length;
     if (subEl) subEl.textContent = `已收錄 ${all.length} 處 · 已朝聖 ${visitedCount} 處`;
 
+    const FOOD_CATS = new Set(['美食', '牛舌', '海鮮', '甜點', '燒肉', '麵食']);
     const q = activePlaceQuery.trim().toLowerCase();
     const filtered = all.filter((p) => {
       if (activePlaceArea !== 'ALL' && p.area !== activePlaceArea) return false;
       if (activePlaceCat === 'visited') {
         if (!visitedSet.has(p.id)) return false;
+      } else if (activePlaceCat === '美食') {
+        if (!(FOOD_CATS.has(p.category) || p.defaultTag === '美食')) return false;
       } else if (activePlaceCat !== 'ALL' && p.category !== activePlaceCat) {
         return false;
       }
