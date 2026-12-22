@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#131922" />
   <meta name="description" content="2027年3月仙台、松島海岸與銀山溫泉 5天4夜雙人隨身旅誌：大正浪漫琥珀金琉璃風格、探店口袋名單、銀山接駁互動時間軸、日語語音指差卡與共同記帳。" />
-  <meta property="og:title" content="仙台・銀山溫泉 雙人旅誌｜大正浪漫 v3.1" />
+  <meta property="og:title" content="仙台・銀山溫泉 雙人旅誌｜大正浪漫 v3.2" />
   <meta property="og:description" content="5天4夜日本東北雙人旅冊｜行程時間軸、探店名單、共同記帳、票券與銀山無縫接駁" />
   <meta property="og:type" content="website" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-  <title>仙台・銀山溫泉 雙人旅誌｜大正雲端同步版 v3.1</title>
+  <title>仙台・銀山溫泉 雙人旅誌｜大正雲端同步版 v3.2</title>
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
@@ -60,15 +60,21 @@
           </button>
 
           <span class="capsule-divider" aria-hidden="true"></span>
-          <span class="capsule-ver">v3.1</span>
+          <span class="capsule-ver">v3.2</span>
         </div>
 
-        <!-- 狀態 B：向下捲動自動變形的 Dynamic Island 靈動島（顯示目前章節＋進度條，點一下回頂部） -->
-        <button type="button" class="island-compact-view" id="btn-island-top" title="點擊返回頂部" aria-label="返回頂部">
-          <span class="island-live-dot" aria-hidden="true"></span>
-          <span class="island-compact-text" id="island-compact-text">D1 · 抵達杜之都</span>
-          <span class="island-up-arrow" aria-hidden="true">↑ 頂部</span>
-        </button>
+        <!-- 狀態 B：向下捲動自動變形的 Dynamic Island 靈動島（左側章節點回頂部＋右側常駐快速換匯） -->
+        <div class="island-compact-view">
+          <button type="button" class="island-compact-main" id="btn-island-top" title="點擊返回頂部" aria-label="返回頂部">
+            <span class="island-live-dot" aria-hidden="true"></span>
+            <span class="island-compact-text" id="island-compact-text">D1 · 抵達杜之都</span>
+            <span class="island-up-arrow" aria-hidden="true">↑</span>
+          </button>
+          <span class="capsule-divider island-compact-div" aria-hidden="true"></span>
+          <button type="button" class="island-compact-fx" id="btn-island-fx" title="開啟日圓台幣即時換匯" aria-label="快速換匯">
+            <span id="island-fx-mini">¥100≈21.5</span>
+          </button>
+        </div>
 
         <!-- 狀態 C：靈動通知變形提示 -->
         <div class="island-toast-view" id="island-toast-view" aria-live="polite">
@@ -132,16 +138,21 @@
       <section id="pane-itinerary" class="tab-pane active" aria-label="每日行程時間軸">
         <div class="itinerary-desktop-grid">
           <aside class="itinerary-sidebar">
-            <!-- 現場智慧感知卡 (Now & Next) -->
+            <!-- 現場智慧感知卡 (Now & Next，支援一鍵收合精簡模式) -->
             <article class="now-next-card" id="now-next-card">
-              <a id="now-map-link" href="https://www.google.com/maps/search/?api=1&query=Sendai+Airport" target="_blank" rel="noopener" class="taisho-action-btn now-map-fab" title="開啟 Google 地圖導航" aria-label="開啟目前景點地圖">
-                <!-- 和洋立體：水滴地圖 -->
-                <svg class="taisho-svg-icon" viewBox="0 0 24 24">
-                  <ellipse cx="12" cy="21" rx="4.5" ry="1.5" opacity="0.6"/>
-                  <path d="M12 2c-4 0-7 3-7 7 0 4.8 7 11.2 7 11.2S19 13.8 19 9c0-4-3-7-7-7z" fill="rgba(226,166,84,0.22)"/>
-                  <circle cx="12" cy="9" r="2.6" fill="#131922"/>
-                </svg>
-              </a>
+              <div class="now-card-tools">
+                <button type="button" class="taisho-action-btn now-collapse-btn" id="btn-now-collapse" title="收合／展開倒數卡" aria-label="收合倒數卡" aria-expanded="true">
+                  <svg class="taisho-svg-icon now-collapse-chev" viewBox="0 0 24 24"><path d="M6.5 14.5L12 9l5.5 5.5"/></svg>
+                </button>
+                <a id="now-map-link" href="https://www.google.com/maps/search/?api=1&query=Sendai+Airport" target="_blank" rel="noopener" class="taisho-action-btn now-map-fab" title="開啟 Google 地圖導航" aria-label="開啟目前景點地圖">
+                  <!-- 和洋立體：水滴地圖 -->
+                  <svg class="taisho-svg-icon" viewBox="0 0 24 24">
+                    <ellipse cx="12" cy="21" rx="4.5" ry="1.5" opacity="0.6"/>
+                    <path d="M12 2c-4 0-7 3-7 7 0 4.8 7 11.2 7 11.2S19 13.8 19 9c0-4-3-7-7-7z" fill="rgba(226,166,84,0.22)"/>
+                    <circle cx="12" cy="9" r="2.6" fill="#131922"/>
+                  </svg>
+                </a>
+              </div>
               <div class="now-kicker" id="now-kicker">COUNTDOWN</div>
               <div class="now-title-row">
                 <div>
@@ -149,13 +160,15 @@
                   <div class="now-time" id="now-spot-time">2027.03.27–03.31</div>
                 </div>
               </div>
-              <p class="now-desc" id="now-spot-desc"></p>
-              <div class="next-strip">
-                <div class="next-strip-left">
-                  <span class="next-tag" id="next-tag">【FIRST STOP】</span>
-                  <span class="next-title" id="next-spot-title"></span>
+              <div class="now-collapsible-body">
+                <p class="now-desc" id="now-spot-desc"></p>
+                <div class="next-strip">
+                  <div class="next-strip-left">
+                    <span class="next-tag" id="next-tag">下一站</span>
+                    <span class="next-title" id="next-spot-title"></span>
+                  </div>
+                  <span class="next-time" id="next-spot-time"></span>
                 </div>
-                <span class="next-time" id="next-spot-time"></span>
               </div>
             </article>
 
@@ -218,16 +231,25 @@
           </button>
         </div>
 
-        <div class="filter-scroll" id="places-filter-bar" role="tablist" aria-label="篩選地區與分類">
-          <button type="button" class="filter-chip active" data-pfilter="ALL">全部</button>
-          <button type="button" class="filter-chip" data-pfilter="area:仙台站">仙台站</button>
-          <button type="button" class="filter-chip" data-pfilter="area:松島">松島</button>
-          <button type="button" class="filter-chip" data-pfilter="area:銀山溫泉">銀山溫泉</button>
-          <button type="button" class="filter-chip" data-pfilter="cat:牛舌">牛舌</button>
-          <button type="button" class="filter-chip" data-pfilter="cat:海鮮">海鮮</button>
-          <button type="button" class="filter-chip" data-pfilter="cat:甜點">甜點</button>
-          <button type="button" class="filter-chip" data-pfilter="cat:伴手禮">伴手禮</button>
-          <button type="button" class="filter-chip" data-pfilter="visited">已朝聖 ✓</button>
+        <div class="places-search-wrap">
+          <input type="search" id="place-search" class="text-input" placeholder="搜尋店名、日文或特色（例：善治郎、牛舌、牡蠣、毛豆）" aria-label="搜尋探店口袋名單" />
+        </div>
+
+        <div class="filter-scroll filter-scroll-compact" id="places-area-bar" role="tablist" aria-label="篩選地區">
+          <button type="button" class="filter-chip active" data-parea="ALL">全部地區</button>
+          <button type="button" class="filter-chip" data-parea="仙台站">仙台站</button>
+          <button type="button" class="filter-chip" data-parea="松島">松島</button>
+          <button type="button" class="filter-chip" data-parea="銀山溫泉">銀山溫泉</button>
+        </div>
+
+        <div class="filter-scroll" id="places-cat-bar" role="tablist" aria-label="篩選分類">
+          <button type="button" class="filter-chip active" data-pcat="ALL">全部類型</button>
+          <button type="button" class="filter-chip" data-pcat="牛舌">牛舌</button>
+          <button type="button" class="filter-chip" data-pcat="海鮮">海鮮</button>
+          <button type="button" class="filter-chip" data-pcat="甜點">甜點</button>
+          <button type="button" class="filter-chip" data-pcat="伴手禮">伴手禮</button>
+          <button type="button" class="filter-chip" data-pcat="景點">景點</button>
+          <button type="button" class="filter-chip" data-pcat="visited">已朝聖 ✓</button>
         </div>
 
         <div class="places-grid" id="places-grid"></div>
@@ -261,6 +283,10 @@
               </div>
 
               <!-- 每日花費分佈（行前 / D1~D5，點擊可篩選） -->
+              <div class="daily-spend-head">
+                <span>每日花費分佈</span>
+                <span class="daily-spend-hint">點天數篩選明細</span>
+              </div>
               <div class="daily-spend-strip" id="wallet-daily-strip" aria-label="每日花費篩選"></div>
 
               <!-- 分類佔比條 -->
@@ -280,47 +306,49 @@
               <span class="sec-heading-sub">點擊自訂金額</span>
             </div>
 
-            <!-- 100% 還原 v2.16 6 顆和洋立體雙色金線記帳膠囊 -->
+            <!-- 緊湊 3×2 橫排膠囊：一進記帳頁同屏看見總預算、快記與消費明細 -->
             <div class="quick-exp-grid" id="quick-exp-grid">
               <button type="button" class="quick-exp-btn" data-name="早餐" data-amount="800" data-cat="美食">
                 <span class="quick-exp-icon">
-                  <!-- 和洋立體：日式三角御飯糰與海苔 -->
                   <svg class="taisho-svg-icon" viewBox="0 0 24 24">
                     <path d="M12 4C7.5 4 3.5 13.5 4.2 17.5C4.7 20 7.5 20.5 12 20.5C16.5 20.5 19.3 20 19.8 17.5C20.5 13.5 16.5 4 12 4Z" fill="rgba(226,166,84,0.18)"/>
                     <rect x="8.5" y="13.5" width="7" height="7" rx="1" fill="rgba(226,166,84,0.36)"/>
                     <path d="M9.5 9.5h.01M14.5 10h.01M12 7.5h.01"/>
                   </svg>
                 </span>
-                <span class="quick-exp-name">早餐</span>
-                <span class="quick-exp-amt">¥800</span>
+                <span class="quick-exp-info">
+                  <span class="quick-exp-name">早餐</span>
+                  <span class="quick-exp-amt">¥800</span>
+                </span>
               </button>
               <button type="button" class="quick-exp-btn" data-name="午餐" data-amount="2000" data-cat="美食">
                 <span class="quick-exp-icon">
-                  <!-- 和洋立體：日式拉麵丼碗與竹筷 -->
                   <svg class="taisho-svg-icon" viewBox="0 0 24 24">
                     <path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0Z" fill="rgba(226,166,84,0.22)"/>
                     <path d="M9 20h6M6 4.5l13 2M6 7.5l13-1"/>
                     <path d="M9 7v4.5M12 6.8v4.7"/>
                   </svg>
                 </span>
-                <span class="quick-exp-name">午餐</span>
-                <span class="quick-exp-amt">¥2,000</span>
+                <span class="quick-exp-info">
+                  <span class="quick-exp-name">午餐</span>
+                  <span class="quick-exp-amt">¥2,000</span>
+                </span>
               </button>
               <button type="button" class="quick-exp-btn" data-name="晚餐" data-amount="4500" data-cat="美食">
                 <span class="quick-exp-icon">
-                  <!-- 和洋立體：仙台炭火厚切牛舌與鐵板 -->
                   <svg class="taisho-svg-icon" viewBox="0 0 24 24">
                     <ellipse cx="12" cy="14" rx="8.5" ry="5.5" fill="rgba(226,166,84,0.22)"/>
                     <ellipse cx="12" cy="14" rx="5.5" ry="3.2" fill="rgba(226,166,84,0.28)"/>
                     <path d="M8.5 5c0 1.5 1.5 2 1.5 3.5M12.5 4.5c0 1.5 1.5 2 1.5 3.5M16 5.5c0 1.2 1.2 1.8 1.2 3"/>
                   </svg>
                 </span>
-                <span class="quick-exp-name">晚餐</span>
-                <span class="quick-exp-amt">¥4,500</span>
+                <span class="quick-exp-info">
+                  <span class="quick-exp-name">晚餐</span>
+                  <span class="quick-exp-amt">¥4,500</span>
+                </span>
               </button>
               <button type="button" class="quick-exp-btn" data-name="飲料・咖啡" data-amount="500" data-cat="美食">
                 <span class="quick-exp-icon">
-                  <!-- 和洋立體：大正浪漫喫茶店咖啡杯 -->
                   <svg class="taisho-svg-icon" viewBox="0 0 24 24">
                     <path d="M5 9h11v5.5a5.5 5.5 0 0 1-11 0V9Z" fill="rgba(226,166,84,0.22)"/>
                     <path d="M16 10.5h2a2 2 0 0 1 0 4h-2"/>
@@ -328,12 +356,13 @@
                     <path d="M8.5 4.5v2M12.5 4.5v2"/>
                   </svg>
                 </span>
-                <span class="quick-exp-name">咖啡飲料</span>
-                <span class="quick-exp-amt">¥500</span>
+                <span class="quick-exp-info">
+                  <span class="quick-exp-name">咖啡飲料</span>
+                  <span class="quick-exp-amt">¥500</span>
+                </span>
               </button>
               <button type="button" class="quick-exp-btn" data-name="超商・車票" data-amount="1000" data-cat="交通">
                 <span class="quick-exp-icon">
-                  <!-- 和洋立體：Suica 交通 IC 卡 -->
                   <svg class="taisho-svg-icon" viewBox="0 0 24 24">
                     <rect x="3" y="5.5" width="18" height="13" rx="2.2" fill="rgba(226,166,84,0.2)"/>
                     <line x1="3" y1="10" x2="21" y2="10"/>
@@ -341,12 +370,13 @@
                     <path d="M14.5 14.5h3"/>
                   </svg>
                 </span>
-                <span class="quick-exp-name">超商車票</span>
-                <span class="quick-exp-amt">¥1,000</span>
+                <span class="quick-exp-info">
+                  <span class="quick-exp-name">超商車票</span>
+                  <span class="quick-exp-amt">¥1,000</span>
+                </span>
               </button>
               <button type="button" class="quick-exp-btn" data-name="甜點・小吃" data-amount="600" data-cat="美食">
                 <span class="quick-exp-icon">
-                  <!-- 和洋立體：仙台毛豆泥三色糰子串 -->
                   <svg class="taisho-svg-icon" viewBox="0 0 24 24">
                     <line x1="5" y1="19" x2="19" y2="5"/>
                     <circle cx="15.5" cy="8.5" r="2.6" fill="rgba(226,166,84,0.32)"/>
@@ -354,8 +384,10 @@
                     <circle cx="8.5" cy="15.5" r="2.6" fill="rgba(226,166,84,0.16)"/>
                   </svg>
                 </span>
-                <span class="quick-exp-name">甜點小吃</span>
-                <span class="quick-exp-amt">¥600</span>
+                <span class="quick-exp-info">
+                  <span class="quick-exp-name">甜點小吃</span>
+                  <span class="quick-exp-amt">¥600</span>
+                </span>
               </button>
             </div>
 
@@ -364,7 +396,10 @@
                 <svg class="taisho-svg-icon" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2" fill="rgba(226,166,84,0.18)"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12.5" x2="16" y2="12.5"/><line x1="8" y1="16.5" x2="13" y2="16.5"/></svg>
                 <span>消費明細記錄</span>
               </span>
-              <span class="sec-heading-sub">點項目展開修改／刪除</span>
+              <button type="button" class="btn-brass-primary wallet-inline-add-btn" id="btn-add-expense-inline">
+                <svg class="taisho-svg-icon" style="width:13px;height:13px;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>記一筆</span>
+              </button>
             </div>
 
             <div class="filter-scroll" id="wallet-cat-filter-bar">
@@ -562,7 +597,10 @@
           <div class="taisho-card checklist-progress">
             <div class="budget-meter-head" style="margin-bottom:8px;">
               <span style="font-weight:700;color:var(--amber-bright);">行前整備進度</span>
-              <span class="budget-meter-nums" id="checklist-count">已完成 0 / 12 項 · 0%</span>
+              <div style="display:inline-flex;align-items:center;gap:8px;">
+                <span class="budget-meter-nums" id="checklist-count">已完成 0 / 12 項 · 0%</span>
+                <button type="button" class="checklist-edit-toggle" id="btn-checklist-edit" aria-pressed="false">整理</button>
+              </div>
             </div>
             <div class="meter-track">
               <div class="meter-fill" id="checklist-fill" style="width:0%"></div>
@@ -579,16 +617,9 @@
       </section>
     </main>
 
-    <!-- 記帳頁右下懸浮琥珀金新增鈕 -->
-    <button type="button" class="wallet-fab" id="btn-wallet-fab" title="新增消費記帳" aria-label="新增消費記帳">
-      <svg viewBox="0 0 24 24" width="26" height="26" stroke="#131922" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
-        <line x1="12" y1="5" x2="12" y2="19"/>
-        <line x1="5" y1="12" x2="19" y2="12"/>
-      </svg>
-    </button>
-
-    <!-- 底部懸浮 iOS Liquid Glass 液態玻璃 4 主導覽列（遠離 iPhone 底部橫槓） -->
+    <!-- 底部懸浮 iOS Liquid Glass 液態玻璃 4 主導覽列（內附專用積雪畫布，0ms 同步不跑位） -->
     <nav class="bottom-taisho-nav" id="bottom-taisho-nav" style="--active-idx: 0;" aria-label="行動版底部導覽">
+      <canvas class="dock-snow-canvas" id="dock-snow-canvas" aria-hidden="true"></canvas>
       <span class="nav-glass-indicator" id="nav-glass-indicator" aria-hidden="true"></span>
       <button type="button" class="taisho-nav-tab active" data-tab="itinerary" data-tab-idx="0">
         <!-- 和洋立體：鳥居 -->

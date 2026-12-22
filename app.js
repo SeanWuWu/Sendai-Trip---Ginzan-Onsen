@@ -85,10 +85,13 @@
     islandPill.classList.toggle('is-island-compact', isScrolled);
   }
 
-  function showToast(msg) {
+  let activeUndoHandler = null;
+
+  function showToast(msg, undoFn = null) {
+    activeUndoHandler = typeof undoFn === 'function' ? undoFn : null;
     const modalOpen = document.body.classList.contains('modal-open');
     const studioOpen = document.getElementById('glass-studio-panel')?.classList.contains('open');
-    if (islandPill && islandToastText && !modalOpen && !studioOpen) {
+    if (!activeUndoHandler && islandPill && islandToastText && !modalOpen && !studioOpen) {
       islandToastText.textContent = msg;
       islandPill.classList.remove('is-island-compact');
       islandPill.classList.add('is-island-toast');
@@ -100,14 +103,39 @@
       return;
     }
     if (!toastEl) return;
-    toastEl.textContent = msg;
+    if (activeUndoHandler) {
+      toastEl.classList.add('has-undo');
+      toastEl.innerHTML = `<span class="toast-msg">${escHtml(msg)}</span><button type="button" class="toast-undo-btn" id="btn-toast-undo">復原</button>`;
+      const undoBtn = document.getElementById('btn-toast-undo');
+      undoBtn?.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const fn = activeUndoHandler;
+        activeUndoHandler = null;
+        clearTimeout(toastTimer);
+        toastEl.classList.remove('show', 'has-undo');
+        haptic(6);
+        if (fn) fn();
+      }, { once: true });
+    } else {
+      toastEl.classList.remove('has-undo');
+      toastEl.textContent = msg;
+    }
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('show', 'has-undo');
+      activeUndoHandler = null;
+    }, activeUndoHandler ? 4600 : 2400);
   }
 
+  let closeGlassStudio = function () {};
+  let preserveStudioOnNextModal = false;
+
   function syncBodyLock() {
-    document.body.classList.toggle('modal-open', !!document.querySelector('.modal-backdrop.open'));
+    const anyModal = !!document.querySelector('.modal-backdrop.open');
+    document.body.classList.toggle('modal-open', anyModal);
+    const phraseOpen = !!document.querySelector('#modal-phrase.open, #modal-driver.open');
+    document.body.classList.toggle('phrase-modal-open', phraseOpen);
   }
 
   function resetSheetStyles(backdrop) {
@@ -120,9 +148,12 @@
     }
   }
 
-  function openModal(id) {
+  function openModal(id, opts = {}) {
     const el = document.getElementById(id);
     if (!el) return;
+    const keepStudio = !!(opts.keepStudio || preserveStudioOnNextModal);
+    preserveStudioOnNextModal = false;
+    if (!keepStudio) closeGlassStudio();
     resetSheetStyles(el);
     el.classList.add('open');
     el.setAttribute('aria-hidden', 'false');
@@ -148,6 +179,19 @@
     stopSpeech();
     syncBodyLock();
   }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const openModals = Array.from(document.querySelectorAll('.modal-backdrop.open'));
+    if (openModals.length) {
+      closeModal(openModals[openModals.length - 1].id);
+      return;
+    }
+    const studioPanel = document.getElementById('glass-studio-panel');
+    if (studioPanel?.classList.contains('open')) {
+      closeGlassStudio();
+    }
+  });
 
   document.querySelectorAll('[data-close-modal]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -326,28 +370,58 @@
 
   (function initSnow() {
     const canvas = document.getElementById('snow-canvas');
+    const dockCanvas = document.getElementById('dock-snow-canvas');
+    const dockNav = document.getElementById('bottom-taisho-nav');
     if (!canvas) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ctx = canvas.getContext('2d');
+    const dctx = dockCanvas ? dockCanvas.getContext('2d') : null;
     if (!ctx) return;
 
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let w = window.innerWidth;
-    let h = window.innerHeight;
+    let h = Math.max(window.innerHeight, Math.round(canvas.getBoundingClientRect().height || window.innerHeight));
+    let dockW = 0;
+    const DOCK_H = 26;
+    const DOCK_BASE_Y = 22;
     let rafId = null;
 
-    function resizeCanvas() {
+    function resizeSkyCanvas(force = false) {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth;
-      h = window.innerHeight;
+      const nextW = window.innerWidth;
+      const measuredH = Math.max(window.innerHeight, Math.round(canvas.getBoundingClientRect().height || 0));
+      // 忽略手機捲動時網址列收合造成的垂直微幅縮放（< 150px），避免雪花跳動重設
+      if (!force && nextW === w && Math.abs(measuredH - h) < 150) return;
+      w = nextW;
+      h = Math.max(measuredH, window.innerHeight);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
+
+    function resizeDockCanvas() {
+      if (!dockCanvas || !dctx || !dockNav) return;
+      const nw = Math.round(dockNav.offsetWidth || 0);
+      if (nw < 40) { dockW = 0; return; }
+      if (nw === dockW && dockCanvas.width === Math.round(nw * dpr)) return;
+      dockW = nw;
+      dockCanvas.width = Math.round(dockW * dpr);
+      dockCanvas.height = Math.round(DOCK_H * dpr);
+      dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    resizeSkyCanvas(true);
+    resizeDockCanvas();
+    window.addEventListener('resize', () => {
+      resizeSkyCanvas(false);
+      resizeDockCanvas();
+    }, { passive: true });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => { resizeSkyCanvas(true); resizeDockCanvas(); }, 120);
+    }, { passive: true });
+    if (dockNav && typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => resizeDockCanvas()).observe(dockNav);
+    }
 
     // 46 顆層次感飄雪粒子
     const flakes = Array.from({ length: 46 }, () => ({
@@ -360,7 +434,7 @@
       a: Math.random() * 0.42 + 0.22
     }));
 
-    // 底部液態玻璃積雪高度場（52 區段平滑曲線，自動貼合膠囊上緣與圓角收邊）
+    // 底部液態玻璃積雪高度場（直接繪製於 dock-snow-canvas 局部座標，與玻璃 0ms 同步不跑位）
     const BINS = 52;
     const MAX_SNOW_H = 10.5;
     const bins = new Float32Array(BINS);
@@ -369,37 +443,33 @@
     for (let i = 0; i < BINS; i++) {
       const u = i / (BINS - 1);
       edgeProfile[i] = Math.pow(Math.sin(u * Math.PI), 0.45);
-      // 柔和自然風積起伏（讓雪丘有高低層次，不像一條直線）
       driftBias[i] = 0.76 + 0.24 * Math.sin(u * Math.PI * 3.1 + 0.6) * Math.cos(u * Math.PI * 1.4);
     }
 
-    // 互動震落／拂落雪粉粒子
+    // 互動震落／拂落雪粉粒子（改用 dock 局部座標，與積雪完全鎖定）
     const puffs = [];
     let windGust = 0;
     let frameCount = 0;
-    let cachedDockRect = null;
 
-    function measureDock() {
-      const nav = document.getElementById('bottom-taisho-nav');
-      if (!nav) { cachedDockRect = null; return; }
-      const r = nav.getBoundingClientRect();
-      if (r.width > 40 && r.height > 20 && r.top < h && r.bottom > 0) {
-        const inset = Math.min(22, r.height * 0.40);
-        cachedDockRect = {
-          left: r.left + inset,
-          right: r.right - inset,
-          width: Math.max(10, r.width - inset * 2),
-          top: r.top + 1.2
-        };
-      } else {
-        cachedDockRect = null;
-      }
+    function getDockSpan() {
+      if (!dockNav || dockW < 40) return null;
+      const navH = dockNav.offsetHeight || 56;
+      const inset = Math.min(22, navH * 0.40);
+      return { left: inset, right: dockW - inset, width: Math.max(10, dockW - inset * 2) };
     }
-    measureDock();
+
+    function clientXToDockU(clientX) {
+      if (!dockNav || dockW < 40) return 0.5;
+      const r = dockNav.getBoundingClientRect();
+      const span = getDockSpan();
+      if (!span || r.width < 40) return 0.5;
+      const localX = clientX - r.left;
+      return Math.max(0, Math.min(1, (localX - span.left) / span.width));
+    }
 
     function spawnPuff(x, y, vx, vy, r, a) {
       if (puffs.length > 90) puffs.shift();
-      puffs.push({ x, y, vx, vy, r, a, life: 1.0, decay: 0.018 + Math.random() * 0.016 });
+      puffs.push({ x, y, vx, vy, r, a, life: 1.0, decay: 0.022 + Math.random() * 0.018 });
     }
 
     function depositSnow(binIdx, amount) {
@@ -413,7 +483,6 @@
     }
 
     function relaxSnow() {
-      // 柔和雪坡自然滑落，形成蓬鬆圓潤的弧形積雪丘
       for (let i = 1; i < BINS - 1; i++) {
         const avg = (bins[i - 1] + bins[i] * 2 + bins[i + 1]) * 0.25;
         bins[i] += (avg - bins[i]) * 0.14;
@@ -426,9 +495,9 @@
 
     // 外部互動 API：點擊分頁震落、手指輕刷拂雪、左右換天微風
     snowFX.shakeDock = function (clientX, strength = 1.0) {
-      if (!cachedDockRect || snowConfig.opacity <= 0.01) return;
-      const dr = cachedDockRect;
-      const u = Math.max(0, Math.min(1, (clientX - dr.left) / dr.width));
+      const span = getDockSpan();
+      if (!span || snowConfig.opacity <= 0.01) return;
+      const u = clientXToDockU(clientX);
       const centerBin = Math.round(u * (BINS - 1));
       let shakenTotal = 0;
       for (let i = 0; i < BINS; i++) {
@@ -439,41 +508,25 @@
           bins[i] = Math.max(0, bins[i] - drop);
           shakenTotal += drop;
           if (Math.random() < 0.55) {
-            const px = dr.left + (i / (BINS - 1)) * dr.width;
-            const py = dr.top - bins[i] - 1;
+            const px = span.left + (i / (BINS - 1)) * span.width;
+            const py = DOCK_BASE_Y - bins[i] - 1;
             const dir = (i - centerBin) >= 0 ? 1 : -1;
-            spawnPuff(
-              px + (Math.random() - 0.5) * 4,
-              py,
-              dir * (0.4 + Math.random() * 1.1) + (Math.random() - 0.5) * 0.6,
-              -(0.9 + Math.random() * 1.5),
-              1.0 + Math.random() * 1.6,
-              0.55 + Math.random() * 0.35
-            );
+            spawnPuff(px + (Math.random() - 0.5) * 4, py, dir * (0.4 + Math.random() * 1.1) + (Math.random() - 0.5) * 0.6, -(0.7 + Math.random() * 1.0), 1.0 + Math.random() * 1.4, 0.55 + Math.random() * 0.35);
           }
         }
       }
-      // 即使積雪還很薄，點擊仍飄起幾顆細小霜晶增添觸感
       if (shakenTotal < 0.4) {
-        const px = dr.left + u * dr.width;
+        const px = span.left + u * span.width;
         for (let k = 0; k < 5; k++) {
-          spawnPuff(
-            px + (Math.random() - 0.5) * 24,
-            dr.top - 1,
-            (Math.random() - 0.5) * 1.3,
-            -(0.7 + Math.random() * 1.1),
-            0.9 + Math.random() * 1.1,
-            0.45
-          );
+          spawnPuff(px + (Math.random() - 0.5) * 24, DOCK_BASE_Y - 1, (Math.random() - 0.5) * 1.3, -(0.6 + Math.random() * 0.8), 0.9 + Math.random() * 1.1, 0.45);
         }
       }
     };
 
     snowFX.brushDock = function (clientX) {
-      if (!cachedDockRect || snowConfig.opacity <= 0.01) return;
-      const dr = cachedDockRect;
-      if (clientX < dr.left - 12 || clientX > dr.right + 12) return;
-      const u = Math.max(0, Math.min(1, (clientX - dr.left) / dr.width));
+      const span = getDockSpan();
+      if (!span || snowConfig.opacity <= 0.01) return;
+      const u = clientXToDockU(clientX);
       const c = Math.round(u * (BINS - 1));
       for (let d = -4; d <= 4; d++) {
         const bi = c + d;
@@ -482,23 +535,23 @@
         if (drop > 0.05) {
           bins[bi] = Math.max(0, bins[bi] - drop);
           if (Math.random() < 0.45) {
-            const px = dr.left + (bi / (BINS - 1)) * dr.width;
-            spawnPuff(px, dr.top - bins[bi] - 1, (Math.random() - 0.5) * 1.6, -(0.8 + Math.random() * 1.3), 1.0 + Math.random() * 1.4, 0.72);
+            const px = span.left + (bi / (BINS - 1)) * span.width;
+            spawnPuff(px, DOCK_BASE_Y - bins[bi] - 1, (Math.random() - 0.5) * 1.6, -(0.6 + Math.random() * 0.9), 1.0 + Math.random() * 1.3, 0.72);
           }
         }
       }
     };
 
     snowFX.gust = function (dir) {
-      windGust = Math.max(-2.4, Math.min(2.4, windGust - dir * 1.65));
-      if (!cachedDockRect || snowConfig.opacity <= 0.01) return;
-      const dr = cachedDockRect;
+      windGust = Math.max(-2.2, Math.min(2.2, windGust - dir * 1.4));
+      const span = getDockSpan();
+      if (!span || snowConfig.opacity <= 0.01) return;
       for (let i = 2; i < BINS - 2; i += 4) {
         if (bins[i] > 1.2 && Math.random() < 0.6) {
           const loss = Math.min(bins[i] * 0.22, 0.9);
           bins[i] -= loss;
-          const px = dr.left + (i / (BINS - 1)) * dr.width;
-          spawnPuff(px, dr.top - bins[i] - 1, -dir * (1.2 + Math.random() * 1.6), -(0.6 + Math.random() * 1.0), 1.0 + Math.random() * 1.2, 0.62);
+          const px = span.left + (i / (BINS - 1)) * span.width;
+          spawnPuff(px, DOCK_BASE_Y - bins[i] - 1, -dir * (1.2 + Math.random() * 1.5), -(0.5 + Math.random() * 0.8), 1.0 + Math.random() * 1.1, 0.62);
         }
       }
     };
@@ -510,87 +563,97 @@
     };
 
     function drawDockSnow(op) {
-      if (!cachedDockRect) return;
+      if (!dctx || dockW < 40) return;
+      dctx.clearRect(0, 0, dockW, DOCK_H);
+      const span = getDockSpan();
+      if (!span) return;
+
       let maxCur = 0;
       for (let i = 0; i < BINS; i++) if (bins[i] > maxCur) maxCur = bins[i];
-      if (maxCur < 0.22) return;
+      const step = span.width / (BINS - 1);
+      const baseY = DOCK_BASE_Y;
 
-      const dr = cachedDockRect;
-      const step = dr.width / (BINS - 1);
-      const baseY = dr.top + 1.2;
+      if (maxCur >= 0.22) {
+        dctx.save();
+        dctx.globalAlpha = Math.min(1, op);
 
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, op);
+        // 1. 玻璃上緣柔和接觸陰影
+        dctx.beginPath();
+        dctx.moveTo(span.left, baseY + 1.4);
+        for (let i = 0; i < BINS; i++) {
+          dctx.lineTo(span.left + i * step, baseY - bins[i] * 0.35 + 1.2);
+        }
+        dctx.lineTo(span.right, baseY + 1.4);
+        dctx.closePath();
+        dctx.fillStyle = 'rgba(8, 13, 24, 0.26)';
+        dctx.fill();
 
-      // 1. 玻璃上緣柔和接觸陰影
-      ctx.beginPath();
-      ctx.moveTo(dr.left, baseY + 1.4);
-      for (let i = 0; i < BINS; i++) {
-        const x = dr.left + i * step;
-        const y = baseY - bins[i] * 0.35 + 1.2;
-        ctx.lineTo(x, y);
+        // 2. 平滑二次貝茲曲線雪丘本體
+        dctx.beginPath();
+        dctx.moveTo(span.left, baseY);
+        dctx.lineTo(span.left, baseY - bins[0]);
+        for (let i = 1; i < BINS - 1; i++) {
+          const cx = span.left + i * step;
+          const cy = baseY - bins[i];
+          const nx = span.left + (i + 1) * step;
+          const ny = baseY - bins[i + 1];
+          dctx.quadraticCurveTo(cx, cy, (cx + nx) * 0.5, (cy + ny) * 0.5);
+        }
+        dctx.lineTo(span.right, baseY - bins[BINS - 1]);
+        dctx.lineTo(span.right, baseY + 0.8);
+        dctx.quadraticCurveTo(span.left + span.width * 0.5, baseY + 1.6, span.left, baseY + 0.8);
+        dctx.closePath();
+
+        const grad = dctx.createLinearGradient(0, baseY - maxCur - 1, 0, baseY + 1.5);
+        grad.addColorStop(0, 'rgba(255, 254, 250, 0.96)');
+        grad.addColorStop(0.55, 'rgba(232, 241, 254, 0.86)');
+        grad.addColorStop(1, 'rgba(255, 234, 196, 0.34)');
+        dctx.fillStyle = grad;
+        dctx.fill();
+
+        // 3. 雪稜頂部微光描線與星點霜晶閃爍
+        dctx.beginPath();
+        dctx.moveTo(span.left + step, baseY - bins[1]);
+        for (let i = 2; i < BINS - 1; i++) {
+          dctx.lineTo(span.left + i * step, baseY - bins[i]);
+        }
+        dctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+        dctx.lineWidth = 0.9;
+        dctx.stroke();
+
+        for (let i = 5; i < BINS - 5; i += 8) {
+          if (bins[i] < 1.6) continue;
+          const twinkle = 0.25 + 0.55 * Math.pow(Math.sin(frameCount * 0.045 + i * 1.7), 2);
+          dctx.beginPath();
+          dctx.arc(span.left + i * step, baseY - bins[i] * 0.65, 1.05, 0, Math.PI * 2);
+          dctx.fillStyle = `rgba(255, 250, 235, ${twinkle.toFixed(2)})`;
+          dctx.fill();
+        }
+        dctx.restore();
       }
-      ctx.lineTo(dr.right, baseY + 1.4);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(8, 13, 24, 0.26)';
-      ctx.fill();
 
-      // 2. 平滑二次貝茲曲線雪丘本體
-      ctx.beginPath();
-      ctx.moveTo(dr.left, baseY);
-      let prevX = dr.left;
-      let prevY = baseY - bins[0];
-      ctx.lineTo(prevX, prevY);
-      for (let i = 1; i < BINS - 1; i++) {
-        const cx = dr.left + i * step;
-        const cy = baseY - bins[i];
-        const nx = dr.left + (i + 1) * step;
-        const ny = baseY - bins[i + 1];
-        const midX = (cx + nx) * 0.5;
-        const midY = (cy + ny) * 0.5;
-        ctx.quadraticCurveTo(cx, cy, midX, midY);
+      // 4. 繪製震落／拂起的雪粉粒子（附著在 dock 座標系內絕不脫節）
+      for (let i = puffs.length - 1; i >= 0; i--) {
+        const p = puffs[i];
+        p.x += p.vx + windGust * 0.30;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.vx *= 0.98;
+        p.life -= p.decay;
+        if (p.life <= 0 || p.y > DOCK_H + 4 || p.y < -6) {
+          puffs.splice(i, 1);
+          continue;
+        }
+        dctx.beginPath();
+        dctx.arc(p.x, p.y, p.r * (0.6 + 0.4 * p.life), 0, Math.PI * 2);
+        dctx.fillStyle = `rgba(255, 252, 244, ${Math.min(1, p.a * p.life * op)})`;
+        dctx.fill();
       }
-      ctx.lineTo(dr.right, baseY - bins[BINS - 1]);
-      ctx.lineTo(dr.right, baseY + 0.8);
-      ctx.quadraticCurveTo(dr.left + dr.width * 0.5, baseY + 1.6, dr.left, baseY + 0.8);
-      ctx.closePath();
-
-      const grad = ctx.createLinearGradient(0, baseY - maxCur - 1, 0, baseY + 1.5);
-      grad.addColorStop(0, 'rgba(255, 254, 250, 0.96)');
-      grad.addColorStop(0.55, 'rgba(232, 241, 254, 0.86)');
-      grad.addColorStop(1, 'rgba(255, 234, 196, 0.34)');
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      // 3. 雪稜頂部微光描線與星點霜晶閃爍
-      ctx.beginPath();
-      ctx.moveTo(dr.left + step, baseY - bins[1]);
-      for (let i = 2; i < BINS - 1; i++) {
-        const cx = dr.left + i * step;
-        const cy = baseY - bins[i];
-        ctx.lineTo(cx, cy);
-      }
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
-      ctx.lineWidth = 0.9;
-      ctx.stroke();
-
-      for (let i = 5; i < BINS - 5; i += 8) {
-        if (bins[i] < 1.6) continue;
-        const twinkle = 0.25 + 0.55 * Math.pow(Math.sin(frameCount * 0.045 + i * 1.7), 2);
-        const gx = dr.left + i * step;
-        const gy = baseY - bins[i] * 0.65;
-        ctx.beginPath();
-        ctx.arc(gx, gy, 1.05, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 250, 235, ${twinkle.toFixed(2)})`;
-        ctx.fill();
-      }
-      ctx.restore();
     }
 
     function tick() {
       if (document.hidden) { rafId = null; return; }
       frameCount++;
-      if (frameCount % 20 === 0) measureDock();
       ctx.clearRect(0, 0, w, h);
 
       windGust *= 0.94;
@@ -599,42 +662,28 @@
       if (snowConfig.opacity > 0.01) {
         const sp = snowConfig.speed;
         const op = snowConfig.opacity;
-        const dr = cachedDockRect;
 
-        // 細雪微幅自然沉降，讓開啟 5–15 秒內即呈現柔美不均勻積雪輪廓
-        if (dr && frameCount % 2 === 0) {
-          const settle = 0.014 * sp * Math.min(1.3, op);
-          for (let i = 1; i < BINS - 1; i++) {
-            const cap = MAX_SNOW_H * edgeProfile[i] * driftBias[i];
-            if (bins[i] < cap) {
-              bins[i] = Math.min(cap, bins[i] + settle * edgeProfile[i] * driftBias[i]);
+        // 細雪自然沉降與隨機落點堆積（完全不依賴跨座標碰撞，徹底杜絕捲動錯位）
+        if (dockW >= 40) {
+          if (frameCount % 2 === 0) {
+            const settle = 0.016 * sp * Math.min(1.3, op);
+            for (let i = 1; i < BINS - 1; i++) {
+              const cap = MAX_SNOW_H * edgeProfile[i] * driftBias[i];
+              if (bins[i] < cap) {
+                bins[i] = Math.min(cap, bins[i] + settle * edgeProfile[i] * driftBias[i]);
+              }
             }
+          }
+          if (frameCount % 14 === 0) {
+            const bi = 3 + Math.floor(Math.random() * (BINS - 6));
+            depositSnow(bi, 0.55 * sp * Math.min(1.3, op));
           }
         }
 
         for (const f of flakes) {
           f.phase += 0.015 * sp;
-          const prevY = f.y;
           f.y += f.vy * sp;
           f.x += (f.vx + Math.sin(f.phase) * 0.18 + windGust) * sp;
-
-          // 偵測雪花降落到「底部液態玻璃」上緣並自然堆積
-          if (dr && f.x >= dr.left && f.x <= dr.right) {
-            const u = (f.x - dr.left) / dr.width;
-            const bi = Math.min(BINS - 1, Math.max(0, Math.round(u * (BINS - 1))));
-            const surfaceY = dr.top - bins[bi];
-            if (prevY <= surfaceY + 2 && f.y >= surfaceY) {
-              if (Math.random() < 0.80) {
-                depositSnow(bi, (1.15 + f.r * 0.58) * Math.min(1.35, op));
-                if (Math.random() < 0.40) {
-                  spawnPuff(f.x, surfaceY - 1, (Math.random() - 0.5) * 0.55, -0.5, 0.95, 0.60);
-                }
-                f.y = -4 - Math.random() * 14;
-                f.x = Math.random() * w;
-                continue;
-              }
-            }
-          }
 
           if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
           if (f.x > w + 4) f.x = -4;
@@ -648,28 +697,10 @@
 
         if (frameCount % 3 === 0) relaxSnow();
         drawDockSnow(op);
-
-        // 繪製震落／拂起的雪粉粒子
-        for (let i = puffs.length - 1; i >= 0; i--) {
-          const p = puffs[i];
-          p.x += p.vx + windGust * 0.35;
-          p.y += p.vy;
-          p.vy += 0.045;
-          p.vx *= 0.985;
-          p.life -= p.decay;
-          if (p.life <= 0) {
-            puffs.splice(i, 1);
-            continue;
-          }
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * (0.6 + 0.4 * p.life), 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 252, 244, ${Math.min(1, p.a * p.life * op)})`;
-          ctx.fill();
-        }
       } else {
-        // 雪花關閉時逐漸融去積雪
         for (let i = 0; i < BINS; i++) bins[i] *= 0.9;
         puffs.length = 0;
+        if (dctx && dockW >= 40) dctx.clearRect(0, 0, dockW, DOCK_H);
       }
 
       rafId = requestAnimationFrame(tick);
@@ -682,9 +713,9 @@
   })();
 
   // ==================== Navigation (4 Main Tabs + Pocket 4 Sub-Tabs) & #4 Dynamic Island ====================
-  const walletFab = document.getElementById('btn-wallet-fab');
   const bottomTaishoNav = document.getElementById('bottom-taisho-nav');
   const TAB_ORDER = ['itinerary', 'places', 'wallet', 'pocket'];
+  const tabScrollY = { itinerary: 0, places: 0, wallet: 0, pocket: 0 };
 
   function updateIslandContext() {
     if (!islandCompactText) return;
@@ -695,12 +726,12 @@
       islandCompactText.textContent = `${dayTag} · ${shortTitle}`;
     } else if (activeTabName === 'places') {
       const cnt = typeof getAllPlaces === 'function' ? getAllPlaces().length : 0;
-      islandCompactText.textContent = `探店 · ${cnt} 處口袋名單`;
+      islandCompactText.textContent = `探店 · ${cnt} 處名單`;
     } else if (activeTabName === 'wallet') {
       const sumTwd = (Array.isArray(allExpenses) ? allExpenses : []).reduce((acc, ex) => acc + expenseToTwd(ex), 0);
       islandCompactText.textContent = `旅費 · NT$ ${formatNum(sumTwd)}`;
     } else {
-      islandCompactText.textContent = '票券 · 隨身旅宿手冊';
+      islandCompactText.textContent = '票券 · 旅宿手冊';
     }
   }
 
@@ -719,7 +750,19 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  function switchTab(tabName) {
+  document.getElementById('btn-island-fx')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    haptic(5);
+    syncFxUI();
+    openModal('modal-fx');
+  });
+
+  function switchTab(tabName, opts = {}) {
+    if (tabName === activeTabName && !opts.force) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    tabScrollY[activeTabName] = window.scrollY;
     activeTabName = tabName;
     document.querySelectorAll('.tab-pane').forEach((p) => {
       p.classList.toggle('active', p.id === `pane-${tabName}`);
@@ -731,9 +774,9 @@
     if (nextIdx >= 0 && bottomTaishoNav) {
       bottomTaishoNav.style.setProperty('--active-idx', String(nextIdx));
     }
-    if (walletFab) walletFab.classList.toggle('visible', tabName === 'wallet');
     updateIslandContext();
-    window.scrollTo(0, 0);
+    const targetY = opts.resetScroll ? 0 : (tabScrollY[tabName] || 0);
+    window.scrollTo(0, targetY);
     syncIslandScrollState();
   }
 
@@ -826,8 +869,11 @@
   }
 
   function syncFxUI() {
+    const rate100 = (fxState.rate * 100).toFixed(1);
     const pillEl = document.getElementById('pill-fx-rate');
-    if (pillEl) pillEl.textContent = `NT$${(fxState.rate * 100).toFixed(1)}`;
+    if (pillEl) pillEl.textContent = `NT$${rate100}`;
+    const miniEl = document.getElementById('island-fx-mini');
+    if (miniEl) miniEl.textContent = `¥100≈${rate100}`;
     const valEl = document.getElementById('fx-rate-val');
     if (valEl) valEl.textContent = fxState.rate.toFixed(4);
     const srcEl = document.getElementById('fx-rate-source');
@@ -1040,7 +1086,7 @@
       timeEl.textContent = `距離 2027.03.27 啟程 · 還有 ${diff} 天`;
       descEl.textContent = desc;
       mapEl.href = mapUrlFor(q, title);
-      nextTagEl.textContent = '【FIRST STOP】';
+      nextTagEl.textContent = '下一站';
       nextTitleEl.textContent = '星宇航空 JX862 桃園 ➔ 仙台 (SDJ)';
       nextTimeEl.textContent = '3/27 11:50';
       return;
@@ -1053,7 +1099,7 @@
       timeEl.textContent = `2027.03.27–03.31 · 旅程圓滿後第 ${passed} 天`;
       descEl.textContent = '銀山川畔的瓦斯燈、松島灣海風與仙台牛舌香氣，都永遠保存在這本旅誌裡。';
       mapEl.href = mapUrlFor('銀山温泉 Ginzan Onsen', '');
-      nextTagEl.textContent = '【OUR JOURNEY】';
+      nextTagEl.textContent = '珍藏';
       nextTitleEl.textContent = '仙台 · 松島 · 銀山溫泉 5天4夜圓滿珍藏';
       nextTimeEl.textContent = '永久保存';
       return;
@@ -1095,14 +1141,34 @@
     timeEl.textContent = `${nowItem.time || ''} · 【${status}】`;
     descEl.textContent = nowItem.note || '';
     mapEl.href = mapUrlFor(nowItem.q, nowItem.title);
-    nextTagEl.textContent = '【NEXT 下一站】';
+    nextTagEl.textContent = '下一站';
     nextTitleEl.textContent = nextItem ? nextItem.title : '整趟旅程圓滿抵達！';
     nextTimeEl.textContent = nextItem?.time || '';
   }
 
+  // Countdown 倒數卡支援一鍵收合／展開（記住偏好）
+  (function initNowCardCollapse() {
+    const card = document.getElementById('now-next-card');
+    const btn = document.getElementById('btn-now-collapse');
+    if (!card || !btn) return;
+    const applyCollapsed = (collapsed) => {
+      card.classList.toggle('is-collapsed', collapsed);
+      btn.setAttribute('aria-expanded', String(!collapsed));
+      btn.setAttribute('aria-label', collapsed ? '展開倒數卡' : '收合倒數卡');
+    };
+    applyCollapsed(safeStorage.get('sendai_now_collapsed_v1') === '1');
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      haptic(5);
+      const next = !card.classList.contains('is-collapsed');
+      applyCollapsed(next);
+      safeStorage.set('sendai_now_collapsed_v1', next ? '1' : '0');
+    });
+  })();
+
   let suppressNextTimelineClick = false;
 
-  function selectDay(dIdx, animateDir = 0) {
+  function selectDay(dIdx, animateDir = 0, mode = 'tap') {
     const prevDay = currentDay;
     const clamped = Math.max(0, Math.min(tripDays.length - 1, dIdx));
     const dir = animateDir !== 0 ? animateDir : (clamped > prevDay ? 1 : (clamped < prevDay ? -1 : 0));
@@ -1117,17 +1183,18 @@
       btn.setAttribute('aria-selected', String(match));
     });
 
-    renderTimeline(dir);
+    const effectiveMode = dir === 0 ? 'none' : mode;
+    renderTimeline(dir, effectiveMode);
     updateIslandContext();
 
     if (dir !== 0) {
       const bar = document.querySelector('#timeline-swipe-stage .day-chapter-bar');
       if (bar) {
-        bar.classList.remove('slide-in-next', 'slide-in-prev');
+        bar.classList.remove('slide-in-tap', 'slide-in-next', 'slide-in-prev');
         void bar.offsetWidth;
-        bar.classList.add(dir > 0 ? 'slide-in-next' : 'slide-in-prev');
+        bar.classList.add(effectiveMode === 'swipe' ? (dir > 0 ? 'slide-in-next' : 'slide-in-prev') : 'slide-in-tap');
       }
-      snowFX.gust(dir);
+      if (effectiveMode === 'swipe') snowFX.gust(dir);
     }
   }
 
@@ -1136,11 +1203,11 @@
       const target = Number(btn.dataset.day);
       if (target === currentDay) return;
       haptic(5);
-      selectDay(target);
+      selectDay(target, 0, 'tap');
     });
   });
 
-  // iOS 26 / Linear 風格跟手物理左右滑動換天（即時位移＋橡皮筋邊界阻尼＋邊緣預覽氣囊＋卡片錯落彈入）
+  // iOS 26 / Linear 風格跟手物理左右滑動換天（即時位移＋橡皮筋邊界阻尼＋邊緣預覽氣囊）
   (function initDaySwipe() {
     const zone = document.getElementById('timeline-swipe-zone');
     const stage = document.getElementById('timeline-swipe-stage');
@@ -1238,7 +1305,7 @@
         ? Math.max(-132, Math.min(132, dx * 0.68))
         : rubberBand(dx);
       const progress = Math.min(1, Math.abs(visualX) / 110);
-      const scale = 1 - progress * 0.022;
+      const scale = 1 - progress * 0.018;
       stage.style.transform = `translate3d(${visualX.toFixed(1)}px, 0, 0) scale(${scale.toFixed(4)})`;
 
       const ready = canSwitch && Math.abs(dx) >= COMMIT_PX;
@@ -1278,21 +1345,21 @@
         haptic(6);
 
         stage.classList.add('is-exiting');
-        stage.style.transform = `translate3d(${dir > 0 ? -96 : 96}px, 0, 0) scale(0.975)`;
+        stage.style.transform = `translate3d(${dir > 0 ? -72 : 72}px, 0, 0)`;
 
         setTimeout(() => {
           stage.classList.remove('is-exiting', 'is-snapping');
           stage.style.transform = '';
-          selectDay(targetDay, dir);
+          selectDay(targetDay, dir, 'swipe');
           isCommitting = false;
-        }, 120);
+        }, 115);
       } else {
         stage.classList.add('is-snapping');
         stage.style.transform = 'translate3d(0, 0, 0) scale(1)';
         setTimeout(() => {
           stage.classList.remove('is-snapping');
           stage.style.transform = '';
-        }, 340);
+        }, 290);
       }
       lockedAxis = null;
     }
@@ -1333,7 +1400,7 @@
     return clean.replace('：', ':');
   }
 
-  function renderTimeline(animateDir = 0) {
+  function renderTimeline(animateDir = 0, mode = 'tap') {
     const list = document.getElementById('timeline-list');
     const chapterEl = document.getElementById('day-chapter-title');
     const addLabel = document.getElementById('btn-add-itinerary-label');
@@ -1344,7 +1411,7 @@
     if (chapterEl) chapterEl.textContent = `${dayData.label} (${dayData.dateStr}) · ${dayData.themeTitle || defDay?.themeTitle || ''}`;
     if (addLabel) addLabel.textContent = `新增 ${dayData.label} 行程景點`;
 
-    list.classList.remove('enter-next', 'enter-prev');
+    list.classList.remove('enter-tap', 'enter-next', 'enter-prev');
 
     if (!dayData.items || dayData.items.length === 0) {
       list.classList.add('is-empty');
@@ -1373,14 +1440,17 @@
       const showTag = tag && tag !== '一般' && tag !== '一般行程';
 
       return `
-        <article class="tl-item ${itemCls}" data-idx="${idx}" style="--stagger-i:${Math.min(idx, 7)}">
+        <article class="tl-item ${itemCls}" data-idx="${idx}" style="--stagger-i:${Math.min(idx, 6)}">
           <div class="tl-dot" aria-hidden="true"></div>
           <div class="tl-meta-row">
             <span class="tl-time-inline">${escHtml(formatTlTimeInline(item.time))}</span>
             ${showTag ? `<span class="tl-tag ${tagCls}">${catIcon}<span>${escHtml(tag)}</span></span>` : ''}
           </div>
           <div class="taisho-card tl-card">
-            <h3 class="tl-title">${escHtml(item.title)}</h3>
+            <div class="tl-card-head">
+              <h3 class="tl-title">${escHtml(item.title)}</h3>
+              <span class="tl-expand-cue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 9.5L12 15l5.5-5.5"/></svg></span>
+            </div>
             ${item.note ? `<p class="tl-note">${escHtml(item.note)}</p>` : ''}
             <div class="tl-actions">
               <div class="btn-group">
@@ -1398,9 +1468,9 @@
       `;
     }).join('');
 
-    if (animateDir !== 0) {
+    if (animateDir !== 0 && mode !== 'none') {
       void list.offsetWidth;
-      list.classList.add(animateDir > 0 ? 'enter-next' : 'enter-prev');
+      list.classList.add(mode === 'swipe' ? (animateDir > 0 ? 'enter-next' : 'enter-prev') : 'enter-tap');
     }
   }
 
@@ -1521,7 +1591,9 @@
     }
   } catch (_) {}
 
-  let activePlaceFilter = 'ALL';
+  let activePlaceArea = 'ALL';
+  let activePlaceCat = 'ALL';
+  let activePlaceQuery = '';
   function getAllPlaces() {
     const delSet = new Set(placesState.deletedIds || []);
     const defaults = (DATA.defaultPlaces || []).filter((p) => !delSet.has(p.id));
@@ -1541,11 +1613,18 @@
     const visitedCount = all.filter((p) => visitedSet.has(p.id)).length;
     if (subEl) subEl.textContent = `已收錄 ${all.length} 處 · 已朝聖 ${visitedCount} 處`;
 
+    const q = activePlaceQuery.trim().toLowerCase();
     const filtered = all.filter((p) => {
-      if (activePlaceFilter === 'ALL') return true;
-      if (activePlaceFilter === 'visited') return visitedSet.has(p.id);
-      if (activePlaceFilter.startsWith('area:')) return p.area === activePlaceFilter.slice(5);
-      if (activePlaceFilter.startsWith('cat:')) return p.category === activePlaceFilter.slice(4);
+      if (activePlaceArea !== 'ALL' && p.area !== activePlaceArea) return false;
+      if (activePlaceCat === 'visited') {
+        if (!visitedSet.has(p.id)) return false;
+      } else if (activePlaceCat !== 'ALL' && p.category !== activePlaceCat) {
+        return false;
+      }
+      if (q) {
+        const hay = `${p.name || ''} ${p.jpName || ''} ${p.note || ''} ${p.area || ''} ${p.category || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       return true;
     });
 
@@ -1571,17 +1650,17 @@
           ${p.jpName ? `<div class="place-jp">${escHtml(p.jpName)}</div>` : ''}
           ${p.note ? `<p class="place-note">${escHtml(p.note)}</p>` : ''}
           <div class="place-footer">
-            <a href="${mapUrlFor(p.q || p.jpName, p.name)}" target="_blank" rel="noopener" class="taisho-action-btn">
-              ${CRAFT.map}<span>Google 地圖</span>
-            </a>
             <div class="btn-group">
-              <button type="button" class="taisho-action-btn is-danger" data-del-place-id="${escHtml(p.id)}" title="刪除此名單" aria-label="刪除此名單">
+              <a href="${mapUrlFor(p.q || p.jpName, p.name)}" target="_blank" rel="noopener" class="taisho-action-btn">
+                ${CRAFT.map}<span>Google 地圖</span>
+              </a>
+              <button type="button" class="taisho-action-btn is-danger place-del-btn" data-del-place-id="${escHtml(p.id)}" title="刪除此名單" aria-label="刪除此名單">
                 ${CRAFT.del}
               </button>
-              <button type="button" class="btn-brass-secondary" style="padding:7px 12px;" data-sched-id="${escHtml(p.id)}">
-                ${CRAFT.plus}<span>排入行程</span>
-              </button>
             </div>
+            <button type="button" class="btn-brass-secondary" style="padding:7px 12px;" data-sched-id="${escHtml(p.id)}">
+              ${CRAFT.plus}<span>排入行程</span>
+            </button>
           </div>
         </article>
       `;
@@ -1589,11 +1668,25 @@
     if (activeTabName === 'places') updateIslandContext();
   }
 
-  document.querySelectorAll('#places-filter-bar .filter-chip').forEach((btn) => {
+  document.getElementById('place-search')?.addEventListener('input', (e) => {
+    activePlaceQuery = e.target.value || '';
+    renderPlaces();
+  });
+
+  document.querySelectorAll('#places-area-bar .filter-chip').forEach((btn) => {
     btn.addEventListener('click', () => {
       haptic(5);
-      activePlaceFilter = btn.dataset.pfilter || 'ALL';
-      document.querySelectorAll('#places-filter-bar .filter-chip').forEach((b) => b.classList.toggle('active', b === btn));
+      activePlaceArea = btn.dataset.parea || 'ALL';
+      document.querySelectorAll('#places-area-bar .filter-chip').forEach((b) => b.classList.toggle('active', b === btn));
+      renderPlaces();
+    });
+  });
+
+  document.querySelectorAll('#places-cat-bar .filter-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      haptic(5);
+      activePlaceCat = btn.dataset.pcat || 'ALL';
+      document.querySelectorAll('#places-cat-bar .filter-chip').forEach((b) => b.classList.toggle('active', b === btn));
       renderPlaces();
     });
   });
@@ -1615,18 +1708,26 @@
       const target = getAllPlaces().find((p) => p.id === id);
       if (!target) return;
       haptic(6);
-      askConfirm(`確定要從探店口袋名單中刪除「${target.name}」嗎？`, () => {
-        const customIdx = placesState.customPlaces.findIndex((p) => p.id === id);
-        if (customIdx >= 0) {
-          placesState.customPlaces.splice(customIdx, 1);
-        } else {
-          if (!Array.isArray(placesState.deletedIds)) placesState.deletedIds = [];
-          if (!placesState.deletedIds.includes(id)) placesState.deletedIds.push(id);
-        }
-        placesState.visitedIds = placesState.visitedIds.filter((v) => v !== id);
+      const prevCustom = [...placesState.customPlaces];
+      const prevDeleted = [...(placesState.deletedIds || [])];
+      const prevVisited = [...placesState.visitedIds];
+      const customIdx = placesState.customPlaces.findIndex((p) => p.id === id);
+      if (customIdx >= 0) {
+        placesState.customPlaces.splice(customIdx, 1);
+      } else {
+        if (!Array.isArray(placesState.deletedIds)) placesState.deletedIds = [];
+        if (!placesState.deletedIds.includes(id)) placesState.deletedIds.push(id);
+      }
+      placesState.visitedIds = placesState.visitedIds.filter((v) => v !== id);
+      savePlacesState();
+      renderPlaces();
+      showToast(`已移除「${target.name}」`, () => {
+        placesState.customPlaces = prevCustom;
+        placesState.deletedIds = prevDeleted;
+        placesState.visitedIds = prevVisited;
         savePlacesState();
         renderPlaces();
-        showToast(`✓ 已刪除「${target.name}」`);
+        showToast(`✓ 已復原「${target.name}」`);
       });
       return;
     }
@@ -1670,8 +1771,8 @@
     sortDayItems(schedSelectedDay);
     saveDays();
     closeModal('modal-schedule-place');
-    selectDay(schedSelectedDay);
-    switchTab('itinerary');
+    selectDay(schedSelectedDay, 0, 'tap');
+    switchTab('itinerary', { resetScroll: true });
     showToast(`✓ 已將「${place.name}」排入 Day ${schedSelectedDay + 1}`);
   });
 
@@ -1996,7 +2097,7 @@
   document.querySelectorAll('#quick-exp-grid .quick-exp-btn').forEach((btn) => {
     btn.addEventListener('click', () => openExpenseModal({ title: btn.dataset.name, amount: Number(btn.dataset.amount) || 1000, currency: 'JPY', category: btn.dataset.cat || '美食', dayTag: `D${currentDay + 1}` }));
   });
-  walletFab?.addEventListener('click', () => openExpenseModal({ currency: 'JPY', amount: 1000 }));
+  document.getElementById('btn-add-expense-inline')?.addEventListener('click', () => openExpenseModal({ currency: 'JPY', amount: 1000 }));
 
   document.getElementById('btn-save-exp')?.addEventListener('click', () => {
     const title = document.getElementById('exp-input-title').value.trim();
@@ -2412,10 +2513,13 @@
       <article class="taisho-card phrase-card" data-pidx="${idx}">
         <div class="phrase-head">
           <span class="tl-tag">${CRAFT.speech}<span>${escHtml(p.cat)}</span></span>
-          <button type="button" class="taisho-action-btn" data-quick-speak="${idx}" title="直接朗讀日語" aria-label="朗讀日語">${CRAFT.speaker}</button>
+          <div class="phrase-head-tools">
+            <span class="phrase-tap-hint">點卡放大</span>
+            <button type="button" class="taisho-action-btn" data-quick-speak="${idx}" title="直接朗讀日語" aria-label="朗讀日語">${CRAFT.speaker}</button>
+          </div>
         </div>
-        <div class="phrase-zh">${escHtml(p.zh)}</div>
         <div class="phrase-jp">${escHtml(p.jp)}</div>
+        <div class="phrase-zh">${escHtml(p.zh)}</div>
         ${p.pron ? `<div class="phrase-pron">發音：${escHtml(p.pron)}</div>` : ''}
       </article>
     `).join('');
@@ -2470,6 +2574,7 @@
 
   // ==================== TAB 4D: 行前清單 (Checklist) ====================
   let allChecklist = [];
+  let checklistEditMode = false;
   try {
     const savedChk = safeStorage.get('sendai_checklist_v1');
     allChecklist = savedChk ? JSON.parse(savedChk) : JSON.parse(JSON.stringify(DATA.defaultChecklist || []));
@@ -2484,12 +2589,19 @@
     const box = document.getElementById('checklist-list');
     const countEl = document.getElementById('checklist-count');
     const fillEl = document.getElementById('checklist-fill');
+    const editBtn = document.getElementById('btn-checklist-edit');
     const total = allChecklist.length;
     const done = allChecklist.filter((c) => !!c.done).length;
     const pct = total ? Math.round((done / total) * 100) : 0;
     if (countEl) countEl.textContent = `已完成 ${done} / ${total} 項 · ${pct}%`;
     if (fillEl) fillEl.style.width = `${pct}%`;
+    if (editBtn) {
+      editBtn.classList.toggle('is-active', checklistEditMode);
+      editBtn.setAttribute('aria-pressed', checklistEditMode ? 'true' : 'false');
+      editBtn.textContent = checklistEditMode ? '完成' : '整理';
+    }
     if (!box) return;
+    box.classList.toggle('is-editing', checklistEditMode);
 
     box.innerHTML = allChecklist.map((item, idx) => `
       <div class="taisho-card checklist-item ${item.done ? 'is-done' : ''}" data-chk-idx="${idx}">
@@ -2500,15 +2612,28 @@
     `).join('');
   }
 
+  document.getElementById('btn-checklist-edit')?.addEventListener('click', () => {
+    haptic(5);
+    checklistEditMode = !checklistEditMode;
+    renderChecklist();
+  });
+
   document.getElementById('checklist-list')?.addEventListener('click', (e) => {
     const delBtn = e.target.closest('[data-chk-del]');
     if (delBtn) {
       e.stopPropagation();
       haptic(6);
-      allChecklist.splice(Number(delBtn.dataset.chkDel), 1);
+      const delIdx = Number(delBtn.dataset.chkDel);
+      const removed = allChecklist[delIdx];
+      if (!removed) return;
+      allChecklist.splice(delIdx, 1);
       saveChecklist();
       renderChecklist();
-      showToast('✓ 已移除項目');
+      showToast(`已移除「${removed.text}」`, () => {
+        allChecklist.splice(Math.min(delIdx, allChecklist.length), 0, removed);
+        saveChecklist();
+        renderChecklist();
+      });
       return;
     }
     const row = e.target.closest('.checklist-item');
@@ -2908,6 +3033,8 @@
       document.querySelectorAll('.modal-glass-btn').forEach((b) => b.classList.toggle('active', open));
     }
 
+    closeGlassStudio = () => setStudioOpen(false);
+
     toggleGlassStudioForModal = function () {
       const nextOpen = !panel.classList.contains('open');
       if (nextOpen) {
@@ -2967,16 +3094,18 @@
       });
     });
 
-    // 即時開啟範例彈窗供邊調邊看
+    // 即時開啟範例彈窗供邊調邊看（保持控制台開啟）
     document.querySelectorAll('[data-gs-preview-modal]').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.modal-backdrop.open').forEach((m) => closeModal(m.id));
         const target = btn.dataset.gsPreviewModal;
+        preserveStudioOnNextModal = true;
         if (target === 'modal-wx') document.getElementById('btn-open-wx')?.click();
         else if (target === 'modal-fx') document.getElementById('btn-open-fx')?.click();
         else if (target === 'modal-expense') document.querySelector('#quick-exp-grid .quick-exp-btn')?.click();
         else if (target === 'modal-add-place') document.getElementById('btn-add-place')?.click();
-        else openModal(target);
+        else openModal(target, { keepStudio: true });
+        preserveStudioOnNextModal = false;
       });
     });
     document.getElementById('btn-gs-close-modals')?.addEventListener('click', () => {
