@@ -624,7 +624,7 @@
       const step = span.width / (BINS - 1);
       const baseY = DOCK_BASE_Y;
 
-      if (maxCur >= 0.22) {
+      if (maxCur >= 0.08) {
         dctx.save();
         dctx.globalAlpha = Math.min(1, op);
 
@@ -722,6 +722,7 @@
         const hitRight = canCollide ? dockRect.left + span.right : 0;
         const hitWidth = Math.max(1, hitRight - hitLeft);
 
+        let landedAny = false;
         for (const f of flakes) {
           const prevY = f.y;
           f.phase += 0.015 * sp;
@@ -734,7 +735,10 @@
             const bi = Math.max(1, Math.min(BINS - 2, Math.round(u * (BINS - 1))));
             const surfaceY = dockRect.top - bins[bi] + 2;
             if (prevY <= surfaceY + 4 && f.y >= surfaceY) {
-              depositSnow(bi, (0.42 + f.r * 0.28) * Math.min(1.3, op));
+              depositSnow(bi, (1.15 + f.r * 0.55) * Math.min(1.3, op));
+              const localX = span.left + u * span.width;
+              spawnPuff(localX, DOCK_BASE_Y - bins[bi] - 0.5, (Math.random() - 0.5) * 0.45, -0.35 - Math.random() * 0.35, Math.max(0.8, f.r * 0.65), 0.72);
+              landedAny = true;
               f.y = -4 - Math.random() * 14;
               f.x = Math.random() * w;
               continue;
@@ -751,7 +755,7 @@
           ctx.fill();
         }
 
-        if (frameCount % 4 === 0) relaxSnow();
+        if (landedAny) relaxSnow();
         drawDockSnow(op);
       } else {
         for (let i = 0; i < BINS; i++) bins[i] *= 0.9;
