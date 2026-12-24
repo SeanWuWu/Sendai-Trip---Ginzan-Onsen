@@ -3100,7 +3100,7 @@ body.modal-open .main-content {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 0;
-  overflow: hidden;
+  overflow: visible;
   isolation: isolate;
 }
 
