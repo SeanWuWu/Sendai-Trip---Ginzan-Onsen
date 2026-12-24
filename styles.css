@@ -135,6 +135,7 @@ html {
   -webkit-text-size-adjust: 100%;
   overflow-y: scroll;
   scrollbar-gutter: stable;
+  scroll-padding-top: 68px;
 }
 
 body {
@@ -230,7 +231,7 @@ body.phrase-modal-open .dock-snow-canvas {
   right: 0;
   bottom: calc(100% - 4px);
   width: 100%;
-  height: 26px;
+  height: 32px;
   pointer-events: none;
   z-index: 4;
   transition: opacity 0.22s ease;
@@ -1126,7 +1127,8 @@ body.modal-open .main-content {
   font-size: 9.5px;
   font-weight: 600;
   line-height: 1.2;
-  opacity: 0.72;
+  color: rgba(235, 229, 220, 0.84);
+  opacity: 0.92;
   margin-top: 2px;
   white-space: nowrap;
   transition: opacity 0.22s ease, color 0.22s ease;
@@ -2905,7 +2907,7 @@ body.modal-open .main-content {
   padding: 11px 14px;
   border-radius: 11px;
   background: var(--bg-input);
-  border: 1px solid rgba(226, 166, 84, 0.30);
+  border: 1px solid rgba(226, 166, 84, 0.50);
   color: var(--text-main);
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
@@ -3098,7 +3100,7 @@ body.modal-open .main-content {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 0;
-  overflow: hidden;
+  overflow: visible;
   isolation: isolate;
 }
 
@@ -3473,9 +3475,16 @@ body.modal-open .main-content {
   padding: 10px 13px;
   border-radius: max(8px, calc(var(--modal-radius) - 3px));
   background: rgba(10, 15, 24, var(--modal-inner-a));
-  border: 1px solid rgba(255, 232, 192, 0.30);
+  border: 1px solid rgba(226, 166, 84, 0.48);
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.34), 0 0 16px rgba(226, 166, 84, 0.10);
   margin-bottom: 8px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.amt-box:focus-within,
+.fx-box:focus-within {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(226, 166, 84, 0.24), inset 0 2px 6px rgba(0, 0, 0, 0.34);
 }
 
 .amt-input {
@@ -3545,8 +3554,9 @@ body.modal-open .main-content {
   padding: 10px 12px;
   border-radius: max(8px, calc(var(--modal-radius) - 3px));
   background: rgba(10, 15, 24, var(--modal-inner-a));
-  border: 1px solid rgba(255, 232, 192, 0.26);
+  border: 1px solid rgba(226, 166, 84, 0.48);
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.30);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .fx-box label {
@@ -4175,12 +4185,67 @@ body.modal-open .main-content {
   }
 }
 
+/* ==========================================================================
+   v3.3 UI Audit Polish: 鍵盤焦點、等寬數字與原生按鈕重設
+   ========================================================================== */
+button.tt-head-row {
+  width: 100%;
+  background: transparent;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+
+button.cat-legend-item {
+  background: transparent;
+  border: none;
+  font: inherit;
+  color: inherit;
+  padding: 2px 4px;
+  border-radius: 6px;
+}
+
+.gs-range:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 4px;
+}
+
+.tl-item:focus-visible,
+.exp-card:focus-visible,
+.vintage-ticket-card:focus-visible,
+.phrase-card:focus-visible,
+.checklist-item:focus-visible,
+button.tt-head-row:focus-visible,
+button.cat-legend-item:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.wallet-grand,
+.budget-meter-nums,
+.daily-chip-val,
+.exp-twd,
+.exp-orig,
+.now-time,
+.next-time,
+.station-time,
+.capsule-badge,
+.gs-val,
+#fx-rate-val,
+#checklist-count,
+.amt-input,
+.fx-box input {
+  font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
-  #snow-canvas {
+  #snow-canvas,
+  .dock-snow-canvas {
     display: none !important;
   }
 }

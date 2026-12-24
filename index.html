@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#131922" />
   <meta name="description" content="2027年3月仙台、松島海岸與銀山溫泉 5天4夜雙人隨身旅誌：大正浪漫琥珀金琉璃風格、探店口袋名單、銀山接駁互動時間軸、日語語音指差卡與共同記帳。" />
   <meta property="og:title" content="仙台・銀山溫泉 雙人旅誌｜大正浪漫 v3.2" />
@@ -43,7 +43,7 @@
         <div class="island-default-view">
           <button type="button" id="btn-open-wx" class="pill-trigger-chip" title="點擊查看 5 日天氣預報" aria-label="查看 5 日天氣預報">
             <!-- 和洋立體：天氣圖示 -->
-            <svg class="taisho-svg-icon" viewBox="0 0 24 24">
+            <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24">
               <circle cx="8.5" cy="8.5" r="3.5" fill="rgba(226,166,84,0.28)"/>
               <path d="M8.5 2v2M2 8.5h2M4 4l1.5 1.5"/>
               <path d="M11 19.5h7a3.5 3.5 0 0 0 .5-6.95 4.5 4.5 0 0 0-8.5-1A3 3 0 0 0 11 19.5Z" fill="rgba(226,166,84,0.2)"/>
@@ -60,7 +60,7 @@
           </button>
 
           <span class="capsule-divider" aria-hidden="true"></span>
-          <span class="capsule-ver">v3.2</span>
+          <span class="capsule-ver">v3.3</span>
         </div>
 
         <!-- 狀態 B：向下捲動自動變形的 Dynamic Island 靈動島（左側章節點回頂部＋右側常駐快速換匯） -->
@@ -88,19 +88,19 @@
       <!-- 桌機版頂部 4 主分頁導覽 -->
       <nav class="desktop-nav" aria-label="主要分頁導覽">
         <button type="button" class="desktop-nav-btn active" data-tab="itinerary">
-          <svg class="taisho-nav-svg" viewBox="0 0 24 24"><path class="svg-accent-fill" d="M3 5.5c5.5 1.6 12.5 1.6 18 0v2.2c-5.5 1.4-12.5 1.4-18 0z"/><path d="M2.5 5.2c5.8 1.7 13.2 1.7 19 0M4.5 9.8h15M7.2 6.4v14.1M16.8 6.4v14.1M12 6.8v3"/></svg>
+          <svg aria-hidden="true" class="taisho-nav-svg" viewBox="0 0 24 24"><path class="svg-accent-fill" d="M3 5.5c5.5 1.6 12.5 1.6 18 0v2.2c-5.5 1.4-12.5 1.4-18 0z"/><path d="M2.5 5.2c5.8 1.7 13.2 1.7 19 0M4.5 9.8h15M7.2 6.4v14.1M16.8 6.4v14.1M12 6.8v3"/></svg>
           <span>行程</span>
         </button>
         <button type="button" class="desktop-nav-btn" data-tab="places">
-          <svg class="taisho-nav-svg" viewBox="0 0 24 24"><path class="svg-accent-fill" d="M12 2.5c-4 0-7 3-7 7 0 4.8 7 11.2 7 11.2s7-6.4 7-11.2c0-4-3-7-7-7z"/><path d="M12 2.5c-4 0-7 3-7 7 0 4.8 7 11.2 7 11.2s7-6.4 7-11.2c0-4-3-7-7-7z"/><circle cx="12" cy="9.5" r="2.4"/></svg>
+          <svg aria-hidden="true" class="taisho-nav-svg" viewBox="0 0 24 24"><path class="svg-accent-fill" d="M12 2.5c-4 0-7 3-7 7 0 4.8 7 11.2 7 11.2s7-6.4 7-11.2c0-4-3-7-7-7z"/><path d="M12 2.5c-4 0-7 3-7 7 0 4.8 7 11.2 7 11.2s7-6.4 7-11.2c0-4-3-7-7-7z"/><circle cx="12" cy="9.5" r="2.4"/></svg>
           <span>探店</span>
         </button>
         <button type="button" class="desktop-nav-btn" data-tab="wallet">
-          <svg class="taisho-nav-svg" viewBox="0 0 24 24"><path class="svg-accent-fill" d="M4 9.5h16l1.5 9a2.5 2.5 0 0 1-2.5 2.5H5a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M6 9.5V8a6 6 0 0 1 12 0v1.5M4 9.5h16l1.5 9a2.5 2.5 0 0 1-2.5 2.5H5a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M9.8 13.2 12 15.6l2.2-2.4M9.5 15.8h5M12 15.6v3.2"/></svg>
+          <svg aria-hidden="true" class="taisho-nav-svg" viewBox="0 0 24 24"><path class="svg-accent-fill" d="M4 9.5h16l1.5 9a2.5 2.5 0 0 1-2.5 2.5H5a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M6 9.5V8a6 6 0 0 1 12 0v1.5M4 9.5h16l1.5 9a2.5 2.5 0 0 1-2.5 2.5H5a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M9.8 13.2 12 15.6l2.2-2.4M9.5 15.8h5M12 15.6v3.2"/></svg>
           <span>記帳</span>
         </button>
         <button type="button" class="desktop-nav-btn" data-tab="pocket">
-          <svg class="taisho-nav-svg" viewBox="0 0 24 24"><path class="svg-accent-fill" d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 6.5v3a2.5 2.5 0 0 0 0 5v3a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-3a2.5 2.5 0 0 0 0-5z"/><path d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 6.5v3a2.5 2.5 0 0 0 0 5v3a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-3a2.5 2.5 0 0 0 0-5z"/><line x1="9" y1="5.5" x2="9" y2="18.5" stroke-dasharray="2 2"/></svg>
+          <svg aria-hidden="true" class="taisho-nav-svg" viewBox="0 0 24 24"><path class="svg-accent-fill" d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 6.5v3a2.5 2.5 0 0 0 0 5v3a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-3a2.5 2.5 0 0 0 0-5z"/><path d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 6.5v3a2.5 2.5 0 0 0 0 5v3a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-3a2.5 2.5 0 0 0 0-5z"/><line x1="9" y1="5.5" x2="9" y2="18.5" stroke-dasharray="2 2"/></svg>
           <span>票券</span>
         </button>
       </nav>
@@ -108,7 +108,7 @@
       <!-- 最右側：液態玻璃調校按鈕 ＋ 雲端同步 LED 燈 -->
       <div class="top-right-tools">
         <button type="button" class="studio-icon-btn" id="btn-toggle-studio" title="開啟／收合液態玻璃細節調校控制台" aria-label="液態玻璃細節調校">
-          <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2.2" fill="currentColor"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2.2" fill="currentColor"/></svg>
           <span class="studio-btn-label">玻璃調校</span>
         </button>
         <button type="button" class="sync-dot-btn" id="btn-top-sync" title="雲端同步狀態（點擊立即同步）" aria-label="立即同步雲端資料">
@@ -142,11 +142,11 @@
             <article class="now-next-card" id="now-next-card">
               <div class="now-card-tools">
                 <button type="button" class="taisho-action-btn now-collapse-btn" id="btn-now-collapse" title="收合／展開倒數卡" aria-label="收合倒數卡" aria-expanded="true">
-                  <svg class="taisho-svg-icon now-collapse-chev" viewBox="0 0 24 24"><path d="M6.5 14.5L12 9l5.5 5.5"/></svg>
+                  <svg aria-hidden="true" class="taisho-svg-icon now-collapse-chev" viewBox="0 0 24 24"><path d="M6.5 14.5L12 9l5.5 5.5"/></svg>
                 </button>
                 <a id="now-map-link" href="https://www.google.com/maps/search/?api=1&query=Sendai+Airport" target="_blank" rel="noopener" class="taisho-action-btn now-map-fab" title="開啟 Google 地圖導航" aria-label="開啟目前景點地圖">
                   <!-- 和洋立體：水滴地圖 -->
-                  <svg class="taisho-svg-icon" viewBox="0 0 24 24">
+                  <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24">
                     <ellipse cx="12" cy="21" rx="4.5" ry="1.5" opacity="0.6"/>
                     <path d="M12 2c-4 0-7 3-7 7 0 4.8 7 11.2 7 11.2S19 13.8 19 9c0-4-3-7-7-7z" fill="rgba(226,166,84,0.22)"/>
                     <circle cx="12" cy="9" r="2.6" fill="#131922"/>
@@ -207,7 +207,7 @@
               <div class="timeline-list" id="timeline-list"></div>
 
               <button type="button" class="full-add-btn" id="btn-add-itinerary">
-                <svg class="taisho-svg-icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 <span id="btn-add-itinerary-label">新增 Day 1 行程景點</span>
               </button>
             </div>
@@ -226,7 +226,7 @@
             <p class="places-stats-sub" id="places-stats-sub">已收錄 13 處 · 已朝聖 0 處</p>
           </div>
           <button type="button" class="btn-brass-primary" id="btn-add-place" style="border-radius:999px;padding:8px 13px;font-size:12.5px;">
-            <svg class="taisho-svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <svg aria-hidden="true" class="taisho-svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             <span>新增名單</span>
           </button>
         </div>
@@ -235,22 +235,22 @@
           <input type="search" id="place-search" class="text-input" placeholder="搜尋店名、日文或特色（例：善治郎、牛舌、牡蠣、毛豆）" aria-label="搜尋探店口袋名單" />
         </div>
 
-        <div class="filter-scroll filter-scroll-compact" id="places-area-bar" role="tablist" aria-label="篩選地區">
-          <button type="button" class="filter-chip active" data-parea="ALL">全部地區</button>
-          <button type="button" class="filter-chip" data-parea="仙台站">仙台站</button>
-          <button type="button" class="filter-chip" data-parea="松島">松島</button>
-          <button type="button" class="filter-chip" data-parea="銀山溫泉">銀山溫泉</button>
+        <div class="filter-scroll filter-scroll-compact" id="places-area-bar" role="group" aria-label="篩選地區">
+          <button type="button" class="filter-chip active" data-parea="ALL" aria-pressed="true">全部地區</button>
+          <button type="button" class="filter-chip" data-parea="仙台站" aria-pressed="false">仙台站</button>
+          <button type="button" class="filter-chip" data-parea="松島" aria-pressed="false">松島</button>
+          <button type="button" class="filter-chip" data-parea="銀山溫泉" aria-pressed="false">銀山溫泉</button>
         </div>
 
-        <div class="filter-scroll" id="places-cat-bar" role="tablist" aria-label="篩選分類">
-          <button type="button" class="filter-chip active" data-pcat="ALL">全部類型</button>
-          <button type="button" class="filter-chip" data-pcat="美食">美食</button>
-          <button type="button" class="filter-chip" data-pcat="牛舌">牛舌</button>
-          <button type="button" class="filter-chip" data-pcat="海鮮">海鮮</button>
-          <button type="button" class="filter-chip" data-pcat="甜點">甜點</button>
-          <button type="button" class="filter-chip" data-pcat="伴手禮">伴手禮</button>
-          <button type="button" class="filter-chip" data-pcat="景點">景點</button>
-          <button type="button" class="filter-chip" data-pcat="visited">已朝聖 ✓</button>
+        <div class="filter-scroll" id="places-cat-bar" role="group" aria-label="篩選分類">
+          <button type="button" class="filter-chip active" data-pcat="ALL" aria-pressed="true">全部類型</button>
+          <button type="button" class="filter-chip" data-pcat="美食" aria-pressed="false">美食</button>
+          <button type="button" class="filter-chip" data-pcat="牛舌" aria-pressed="false">牛舌</button>
+          <button type="button" class="filter-chip" data-pcat="海鮮" aria-pressed="false">海鮮</button>
+          <button type="button" class="filter-chip" data-pcat="甜點" aria-pressed="false">甜點</button>
+          <button type="button" class="filter-chip" data-pcat="伴手禮" aria-pressed="false">伴手禮</button>
+          <button type="button" class="filter-chip" data-pcat="景點" aria-pressed="false">景點</button>
+          <button type="button" class="filter-chip" data-pcat="visited" aria-pressed="false">已朝聖 ✓</button>
         </div>
 
         <div class="places-grid" id="places-grid"></div>
@@ -301,7 +301,7 @@
           <div>
             <div class="taisho-sec-heading" style="margin-top:0;">
               <span class="sec-heading-left">
-                <svg class="taisho-svg-icon" viewBox="0 0 24 24"><polygon class="svg-accent-fill" points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg>
+                <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24"><polygon class="svg-accent-fill" points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg>
                 <span>常用項目微調記帳</span>
               </span>
               <span class="sec-heading-sub">點擊自訂金額</span>
@@ -311,7 +311,7 @@
             <div class="quick-exp-grid" id="quick-exp-grid">
               <button type="button" class="quick-exp-btn" data-name="早餐" data-amount="800" data-cat="美食">
                 <span class="quick-exp-icon">
-                  <svg class="taisho-svg-icon" viewBox="0 0 24 24">
+                  <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24">
                     <path d="M12 4C7.5 4 3.5 13.5 4.2 17.5C4.7 20 7.5 20.5 12 20.5C16.5 20.5 19.3 20 19.8 17.5C20.5 13.5 16.5 4 12 4Z" fill="rgba(226,166,84,0.18)"/>
                     <rect x="8.5" y="13.5" width="7" height="7" rx="1" fill="rgba(226,166,84,0.36)"/>
                     <path d="M9.5 9.5h.01M14.5 10h.01M12 7.5h.01"/>
@@ -324,7 +324,7 @@
               </button>
               <button type="button" class="quick-exp-btn" data-name="午餐" data-amount="2000" data-cat="美食">
                 <span class="quick-exp-icon">
-                  <svg class="taisho-svg-icon" viewBox="0 0 24 24">
+                  <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24">
                     <path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0Z" fill="rgba(226,166,84,0.22)"/>
                     <path d="M9 20h6M6 4.5l13 2M6 7.5l13-1"/>
                     <path d="M9 7v4.5M12 6.8v4.7"/>
@@ -337,7 +337,7 @@
               </button>
               <button type="button" class="quick-exp-btn" data-name="晚餐" data-amount="4500" data-cat="美食">
                 <span class="quick-exp-icon">
-                  <svg class="taisho-svg-icon" viewBox="0 0 24 24">
+                  <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24">
                     <ellipse cx="12" cy="14" rx="8.5" ry="5.5" fill="rgba(226,166,84,0.22)"/>
                     <ellipse cx="12" cy="14" rx="5.5" ry="3.2" fill="rgba(226,166,84,0.28)"/>
                     <path d="M8.5 5c0 1.5 1.5 2 1.5 3.5M12.5 4.5c0 1.5 1.5 2 1.5 3.5M16 5.5c0 1.2 1.2 1.8 1.2 3"/>
@@ -350,7 +350,7 @@
               </button>
               <button type="button" class="quick-exp-btn" data-name="飲料・咖啡" data-amount="500" data-cat="美食">
                 <span class="quick-exp-icon">
-                  <svg class="taisho-svg-icon" viewBox="0 0 24 24">
+                  <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24">
                     <path d="M5 9h11v5.5a5.5 5.5 0 0 1-11 0V9Z" fill="rgba(226,166,84,0.22)"/>
                     <path d="M16 10.5h2a2 2 0 0 1 0 4h-2"/>
                     <line x1="3.5" y1="20" x2="17.5" y2="20"/>
@@ -364,7 +364,7 @@
               </button>
               <button type="button" class="quick-exp-btn" data-name="超商・車票" data-amount="1000" data-cat="交通">
                 <span class="quick-exp-icon">
-                  <svg class="taisho-svg-icon" viewBox="0 0 24 24">
+                  <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24">
                     <rect x="3" y="5.5" width="18" height="13" rx="2.2" fill="rgba(226,166,84,0.2)"/>
                     <line x1="3" y1="10" x2="21" y2="10"/>
                     <rect x="6.5" y="13.5" width="4" height="2.5" rx="0.5" fill="rgba(226,166,84,0.38)"/>
@@ -378,7 +378,7 @@
               </button>
               <button type="button" class="quick-exp-btn" data-name="甜點・小吃" data-amount="600" data-cat="美食">
                 <span class="quick-exp-icon">
-                  <svg class="taisho-svg-icon" viewBox="0 0 24 24">
+                  <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24">
                     <line x1="5" y1="19" x2="19" y2="5"/>
                     <circle cx="15.5" cy="8.5" r="2.6" fill="rgba(226,166,84,0.32)"/>
                     <circle cx="12" cy="12" r="2.6" fill="rgba(226,166,84,0.22)"/>
@@ -394,11 +394,11 @@
 
             <div class="taisho-sec-heading">
               <span class="sec-heading-left">
-                <svg class="taisho-svg-icon" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2" fill="rgba(226,166,84,0.18)"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12.5" x2="16" y2="12.5"/><line x1="8" y1="16.5" x2="13" y2="16.5"/></svg>
+                <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2" fill="rgba(226,166,84,0.18)"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12.5" x2="16" y2="12.5"/><line x1="8" y1="16.5" x2="13" y2="16.5"/></svg>
                 <span>消費明細記錄</span>
               </span>
               <button type="button" class="btn-brass-primary wallet-inline-add-btn" id="btn-add-expense-inline">
-                <svg class="taisho-svg-icon" style="width:13px;height:13px;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <svg aria-hidden="true" class="taisho-svg-icon" style="width:13px;height:13px;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 <span>記一筆</span>
               </button>
             </div>
@@ -426,7 +426,7 @@
       <section id="pane-pocket" class="tab-pane" aria-label="票券與旅遊手冊">
         <div class="pocket-sub-nav" id="pocket-sub-nav" role="tablist">
           <button type="button" class="pocket-sub-tab active" data-sub="tickets" role="tab" aria-selected="true">
-            <svg class="taisho-svg-icon" viewBox="0 0 24 24">
+            <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24">
               <path d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 6.5v3a2.5 2.5 0 0 0 0 5v3a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-3a2.5 2.5 0 0 0 0-5z" fill="rgba(226,166,84,0.22)"/>
               <line x1="9" y1="5.5" x2="9" y2="18.5" stroke-dasharray="2 2"/>
               <path d="M12.5 10h5M12.5 14h3.5"/>
@@ -434,7 +434,7 @@
             <span>票券</span>
           </button>
           <button type="button" class="pocket-sub-tab" data-sub="guide" role="tab" aria-selected="false">
-            <svg class="taisho-svg-icon" viewBox="0 0 24 24">
+            <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24">
               <polygon points="12 2.5 2 10.5 22 10.5" fill="rgba(226,166,84,0.22)"/>
               <rect x="4.5" y="10.5" width="15" height="9.5"/>
               <rect x="9.5" y="14" width="5" height="6" fill="rgba(226,166,84,0.25)"/>
@@ -443,14 +443,14 @@
             <span>住行</span>
           </button>
           <button type="button" class="pocket-sub-tab" data-sub="phrases" role="tab" aria-selected="false">
-            <svg class="taisho-svg-icon" viewBox="0 0 24 24">
+            <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24">
               <path d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H9l-4.5 3.5v-3.5H4A1.5 1.5 0 0 1 2.5 16V6A1.5 1.5 0 0 1 4 4.5z" fill="rgba(226,166,84,0.22)"/>
               <path d="M7.5 9.5h9M7.5 13h5.5"/>
             </svg>
             <span>指差</span>
           </button>
           <button type="button" class="pocket-sub-tab" data-sub="checklist" role="tab" aria-selected="false">
-            <svg class="taisho-svg-icon" viewBox="0 0 24 24">
+            <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24">
               <rect x="4" y="4" width="16" height="17" rx="2" fill="rgba(226,166,84,0.2)"/>
               <path d="M9 2.5h6v3H9z" fill="rgba(226,166,84,0.32)"/>
               <path d="m8.5 12.5 2.3 2.3 4.7-4.8"/>
@@ -464,7 +464,7 @@
         <div class="sub-pane active" id="sub-tickets">
           <div class="taisho-sec-heading" style="margin-top:0;">
             <span class="sec-heading-left">
-              <svg class="taisho-svg-icon" viewBox="0 0 24 24"><path d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 6.5v3a2.5 2.5 0 0 0 0 5v3a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-3a2.5 2.5 0 0 0 0-5z" fill="rgba(226,166,84,0.22)"/><line x1="9" y1="5.5" x2="9" y2="18.5" stroke-dasharray="2 2"/><path d="M12.5 10h5M12.5 14h3.5"/></svg>
+              <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24"><path d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 6.5v3a2.5 2.5 0 0 0 0 5v3a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-3a2.5 2.5 0 0 0 0-5z" fill="rgba(226,166,84,0.22)"/><line x1="9" y1="5.5" x2="9" y2="18.5" stroke-dasharray="2 2"/><path d="M12.5 10h5M12.5 14h3.5"/></svg>
               <span>BOARDING PASS &amp; TICKETS</span>
             </span>
             <span class="sec-heading-sub">點票券展開編輯</span>
@@ -473,14 +473,14 @@
           <div class="tickets-list" id="tickets-list"></div>
 
           <button type="button" class="full-add-btn" id="btn-add-ticket">
-            <svg class="taisho-svg-icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             <span>新增票券／交通乘車券／預約憑證</span>
           </button>
 
           <div class="taisho-card cloud-panel">
             <div class="cloud-head">
               <span class="sec-heading-left">
-                <svg class="taisho-svg-icon" viewBox="0 0 24 24"><path d="M17.5 19H7a4.5 4.5 0 0 1-.8-8.9A6 6 0 0 1 18 9.5a4.5 4.5 0 0 1-.5 9.5Z" fill="rgba(226,166,84,0.2)"/></svg>
+                <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24"><path d="M17.5 19H7a4.5 4.5 0 0 1-.8-8.9A6 6 0 0 1 18 9.5a4.5 4.5 0 0 1-.5 9.5Z" fill="rgba(226,166,84,0.2)"/></svg>
                 <span>CLOUD SYNC</span>
               </span>
               <span class="cloud-badge" id="cloud-sync-badge">連線檢查中...</span>
@@ -494,7 +494,7 @@
               複製「雙人免設定自動同步連結」傳給另一半
             </button>
             <button type="button" class="btn-brass-secondary" id="btn-open-studio-cloud" style="width:100%;margin-top:9px;">
-              <svg class="taisho-svg-icon" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2.2" fill="currentColor"/></svg>
+              <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2.2" fill="currentColor"/></svg>
               <span>開啟「液態玻璃細節調校控制台」（自動儲存並雲端同步）</span>
             </button>
           </div>
@@ -504,7 +504,7 @@
         <div class="sub-pane" id="sub-guide">
           <div class="taisho-sec-heading" style="margin-top:0;">
             <span class="sec-heading-left">
-              <svg class="taisho-svg-icon" viewBox="0 0 24 24"><polygon points="12 2.5 2 10.5 22 10.5" fill="rgba(226,166,84,0.22)"/><rect x="4.5" y="10.5" width="15" height="9.5"/><rect x="9.5" y="14" width="5" height="6" fill="rgba(226,166,84,0.25)"/></svg>
+              <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24"><polygon points="12 2.5 2 10.5 22 10.5" fill="rgba(226,166,84,0.22)"/><rect x="4.5" y="10.5" width="15" height="9.5"/><rect x="9.5" y="14" width="5" height="6" fill="rgba(226,166,84,0.25)"/></svg>
               <span>精選住宿與司機指差卡</span>
             </span>
             <span class="sec-heading-sub">3 間已預訂旅宿</span>
@@ -513,7 +513,7 @@
 
           <div class="taisho-sec-heading">
             <span class="sec-heading-left">
-              <svg class="taisho-svg-icon" viewBox="0 0 24 24"><path d="M7 3h10l1.5 2.5H5.5L7 3z" fill="rgba(226,166,84,0.25)"/><rect x="4.5" y="5.5" width="15" height="12.5" rx="2" fill="rgba(226,166,84,0.15)"/><circle cx="12" cy="15" r="1.5"/><path d="m7 18-2 3M17 18l2 3"/></svg>
+              <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24"><path d="M7 3h10l1.5 2.5H5.5L7 3z" fill="rgba(226,166,84,0.25)"/><rect x="4.5" y="5.5" width="15" height="12.5" rx="2" fill="rgba(226,166,84,0.15)"/><circle cx="12" cy="15" r="1.5"/><path d="m7 18-2 3M17 18l2 3"/></svg>
               <span>交通時刻與官方連結</span>
             </span>
           </div>
@@ -521,22 +521,22 @@
           <div class="stack-list">
             <!-- 預設收合：JR 仙台站 ⇄ 大石田站 銀山溫泉無縫接駁互動時間軸（點擊展開並可一鍵套用行程） -->
             <article class="taisho-card tt-collapsible-card" id="jr-oishida-tt-card">
-              <div class="tt-head-row" id="jr-oishida-tt-toggle">
-                <div style="min-width:0;flex:1;">
-                  <div style="font-size:14px;font-weight:700;color:var(--amber-bright);">JR 仙台站 ⇄ 大石田站（銀山溫泉無縫接駁）</div>
-                  <div style="font-size:11.5px;color:var(--text-sub);margin-top:2px;">點擊展開 5 套轉乘時間軸，可一鍵套用至 Day 3 / Day 4 行程</div>
-                </div>
-                <span class="taisho-action-btn" style="width:30px;height:30px;pointer-events:none;">
-                  <svg class="taisho-svg-icon tt-chevron" viewBox="0 0 24 24"><path d="M6.5 9.5L12 15l5.5-5.5"/></svg>
+              <button type="button" class="tt-head-row" id="jr-oishida-tt-toggle" aria-expanded="false" aria-controls="jr-oishida-tt-body">
+                <span style="min-width:0;flex:1;display:block;text-align:left;">
+                  <span style="display:block;font-size:14px;font-weight:700;color:var(--amber-bright);">JR 仙台站 ⇄ 大石田站（銀山溫泉無縫接駁）</span>
+                  <span style="display:block;font-size:11.5px;color:var(--text-sub);margin-top:2px;">點擊展開 5 套轉乘時間軸，可一鍵套用至 Day 3 / Day 4 行程</span>
                 </span>
-              </div>
+                <span class="taisho-action-btn" aria-hidden="true" style="width:30px;height:30px;pointer-events:none;">
+                  <svg class="taisho-svg-icon tt-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="M6.5 9.5L12 15l5.5-5.5"/></svg>
+                </span>
+              </button>
               <div class="tt-collapsible-body" id="jr-oishida-tt-body">
                 <div class="luggage-tip-box">
                   <strong>Day 3 輕裝上山提醒：</strong>銀山溫泉多石板路與木造台階，建議將大件行李寄放仙台站或先送去 Day 4 大和ROYNET，只背一晚過夜包前往大石田站！
                 </div>
-                <div class="transit-dir-switch" role="tablist">
-                  <button type="button" class="transit-dir-btn active" data-tdir="outbound">去程 D3 · 仙台➔銀山</button>
-                  <button type="button" class="transit-dir-btn" data-tdir="returnPlans">回程 D4 · 銀山➔仙台</button>
+                <div class="transit-dir-switch" role="tablist" aria-label="選擇接駁方向">
+                  <button type="button" class="transit-dir-btn active" data-tdir="outbound" role="tab" aria-selected="true">去程 D3 · 仙台➔銀山</button>
+                  <button type="button" class="transit-dir-btn" data-tdir="returnPlans" role="tab" aria-selected="false">回程 D4 · 銀山➔仙台</button>
                 </div>
                 <div class="transit-plans-list" id="transit-plans-list"></div>
               </div>
@@ -547,7 +547,7 @@
 
           <div class="taisho-sec-heading">
             <span class="sec-heading-left">
-              <svg class="taisho-svg-icon" viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" fill="rgba(226,166,84,0.22)"/><circle cx="11.5" cy="17.5" r="1.5"/></svg>
+              <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" fill="rgba(226,166,84,0.22)"/><circle cx="11.5" cy="17.5" r="1.5"/></svg>
               <span>3 月下旬東北氣候與穿搭須知</span>
             </span>
           </div>
@@ -559,7 +559,7 @@
 
           <div class="taisho-sec-heading">
             <span class="sec-heading-left">
-              <svg class="taisho-svg-icon" viewBox="0 0 24 24"><path d="M12 3L4 7v6c0 5 3.4 9.4 8 10.5 4.6-1.1 8-5.5 8-10.5V7l-8-4z" fill="rgba(226,166,84,0.2)"/><path d="M12 8v5M12 16h.01"/></svg>
+              <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24"><path d="M12 3L4 7v6c0 5 3.4 9.4 8 10.5 4.6-1.1 8-5.5 8-10.5V7l-8-4z" fill="rgba(226,166,84,0.2)"/><path d="M12 8v5M12 16h.01"/></svg>
               <span>緊急聯絡電話</span>
             </span>
           </div>
@@ -570,7 +570,7 @@
         <div class="sub-pane" id="sub-phrases">
           <div class="taisho-sec-heading" style="margin-top:0;">
             <span class="sec-heading-left">
-              <svg class="taisho-svg-icon" viewBox="0 0 24 24"><path class="svg-accent-fill" d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 9.5h8M8 12.5h5"/></svg>
+              <svg aria-hidden="true" class="taisho-svg-icon" viewBox="0 0 24 24"><path class="svg-accent-fill" d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 9.5h8M8 12.5h5"/></svg>
               <span>POINT &amp; SPEAK CARDS</span>
             </span>
             <span class="sec-heading-sub">點卡片放大展示或朗讀</span>
@@ -624,7 +624,7 @@
       <span class="nav-glass-indicator" id="nav-glass-indicator" aria-hidden="true"></span>
       <button type="button" class="taisho-nav-tab active" data-tab="itinerary" data-tab-idx="0">
         <!-- 和洋立體：鳥居 -->
-        <svg class="taisho-nav-svg" viewBox="0 0 24 24">
+        <svg aria-hidden="true" class="taisho-nav-svg" viewBox="0 0 24 24">
           <path class="svg-accent-fill" d="M3 5.5c5.5 1.6 12.5 1.6 18 0v2.2c-5.5 1.4-12.5 1.4-18 0z"/>
           <path d="M2.5 5.2c5.8 1.7 13.2 1.7 19 0"/>
           <path d="M4.5 9.8h15"/>
@@ -638,7 +638,7 @@
 
       <button type="button" class="taisho-nav-tab" data-tab="places" data-tab-idx="1">
         <!-- 和洋立體：水滴探店地標 -->
-        <svg class="taisho-nav-svg" viewBox="0 0 24 24">
+        <svg aria-hidden="true" class="taisho-nav-svg" viewBox="0 0 24 24">
           <ellipse cx="12" cy="21" rx="4.5" ry="1.4" opacity="0.55"/>
           <path class="svg-accent-fill" d="M12 2.2c-4 0-7 3-7 7 0 4.8 7 11 7 11s7-6.2 7-11c0-4-3-7-7-7z"/>
           <path d="M12 2.2c-4 0-7 3-7 7 0 4.8 7 11 7 11s7-6.2 7-11c0-4-3-7-7-7z"/>
@@ -649,7 +649,7 @@
 
       <button type="button" class="taisho-nav-tab" data-tab="wallet" data-tab-idx="2">
         <!-- 和洋立體：大正復古口金包 -->
-        <svg class="taisho-nav-svg" viewBox="0 0 24 24">
+        <svg aria-hidden="true" class="taisho-nav-svg" viewBox="0 0 24 24">
           <path class="svg-accent-fill" d="M4 9.5h16l1.5 9a2.5 2.5 0 0 1-2.5 2.5H5a2.5 2.5 0 0 1-2.5-2.5z"/>
           <path d="M6 9.5V8a6 6 0 0 1 12 0v1.5"/>
           <circle cx="9.8" cy="4.2" r="1.2"/>
@@ -662,7 +662,7 @@
 
       <button type="button" class="taisho-nav-tab" data-tab="pocket" data-tab-idx="3">
         <!-- 和洋立體：大正硬券鐵道車票 -->
-        <svg class="taisho-nav-svg" viewBox="0 0 24 24">
+        <svg aria-hidden="true" class="taisho-nav-svg" viewBox="0 0 24 24">
           <path class="svg-accent-fill" d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 6.5v3a2.5 2.5 0 0 0 0 5v3a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-3a2.5 2.5 0 0 0 0-5z"/>
           <path d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 6.5v3a2.5 2.5 0 0 0 0 5v3a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-3a2.5 2.5 0 0 0 0-5z"/>
           <line x1="9" y1="5.5" x2="9" y2="18.5" stroke-dasharray="2 2"/>
@@ -742,7 +742,7 @@
       <input type="hidden" id="tl-edit-id" />
       <div class="form-field">
         <label class="form-label" for="tl-input-time">時間區間（例：11:30–13:00）</label>
-        <input type="text" id="tl-input-time" class="text-input" placeholder="11:30–13:00" />
+        <input type="text" id="tl-input-time" class="text-input" placeholder="11:30–13:00" / spellcheck="false">
       </div>
       <div class="form-field">
         <label class="form-label" for="tl-input-title">景點名稱／行程標題</label>
@@ -940,7 +940,7 @@
       </div>
       <div class="form-field">
         <label class="form-label" for="tkt-code">班次／代碼</label>
-        <input type="text" id="tkt-code" class="text-input" placeholder="例：JR TSUBASA 129" />
+        <input type="text" id="tkt-code" class="text-input" placeholder="例：JR TSUBASA 129" / spellcheck="false">
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div class="form-field"><label class="form-label" for="tkt-from-city">出發地</label><input type="text" id="tkt-from-city" class="text-input" placeholder="山形" /></div>
@@ -969,11 +969,11 @@
       </div>
       <div class="tts-toolbar">
         <button type="button" class="btn-brass-primary" id="btn-phrase-speak" style="padding:9px 6px;font-size:12.5px;">
-          <svg class="taisho-svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+          <svg aria-hidden="true" class="taisho-svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
           <span>朗讀</span>
         </button>
         <button type="button" class="btn-brass-secondary" id="btn-phrase-slow" style="padding:9px 6px;font-size:12.5px;">
-          <svg class="taisho-svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <svg aria-hidden="true" class="taisho-svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           <span>慢速</span>
         </button>
         <button type="button" class="btn-brass-secondary" id="btn-phrase-contrast" style="padding:9px 6px;font-size:12.5px;">高對比白底</button>
@@ -991,7 +991,7 @@
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="driver-modal-title">
       <div class="modal-head">
         <h2 class="modal-title" id="driver-modal-title">
-          <svg class="taisho-svg-icon" style="width:20px;height:20px;" viewBox="0 0 24 24"><path d="M5 11l2-5h10l2 5" fill="rgba(226,166,84,0.22)"/><rect x="3" y="11" width="18" height="6" rx="1.8" fill="rgba(226,166,84,0.22)"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M10 4h4v2h-4z"/></svg>
+          <svg aria-hidden="true" class="taisho-svg-icon" style="width:20px;height:20px;" viewBox="0 0 24 24"><path d="M5 11l2-5h10l2 5" fill="rgba(226,166,84,0.22)"/><rect x="3" y="11" width="18" height="6" rx="1.8" fill="rgba(226,166,84,0.22)"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M10 4h4v2h-4z"/></svg>
           <span>計程車司機指差對話卡</span>
         </h2>
         <button type="button" class="modal-close" data-close-modal="modal-driver" aria-label="關閉">✕</button>
@@ -1003,7 +1003,7 @@
       </div>
       <div class="tts-toolbar">
         <button type="button" class="btn-brass-primary" id="btn-driver-speak" style="padding:9px 6px;font-size:12.5px;">
-          <svg class="taisho-svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+          <svg aria-hidden="true" class="taisho-svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
           <span>朗讀</span>
         </button>
         <button type="button" class="btn-brass-secondary" id="btn-driver-contrast" style="padding:9px 6px;font-size:12.5px;">高對比白底</button>
@@ -1016,7 +1016,7 @@
   <div id="modal-confirm" class="modal-backdrop" aria-hidden="true">
     <div class="modal-sheet" style="max-width:350px;text-align:center;" role="alertdialog" aria-modal="true" aria-labelledby="confirm-msg">
       <div style="display:inline-flex;margin-bottom:8px;">
-        <svg class="taisho-svg-icon" style="width:28px;height:28px;" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" fill="rgba(226,166,84,0.22)"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <svg aria-hidden="true" class="taisho-svg-icon" style="width:28px;height:28px;" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" fill="rgba(226,166,84,0.22)"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
       </div>
       <p id="confirm-msg" style="font-family:var(--font-serif);font-size:15.5px;font-weight:700;line-height:1.55;margin-bottom:18px;"></p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
@@ -1030,7 +1030,7 @@
   <aside class="glass-studio-panel" id="glass-studio-panel" aria-label="液態玻璃細節調校控制台">
     <div class="gs-header">
       <div class="gs-title">
-        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg>
         <span>液態玻璃調校台</span>
       </div>
       <div class="gs-head-actions">
@@ -1062,30 +1062,30 @@
 
       <!-- Tab 1: 底部玻璃列 (11 項) -->
       <div class="gs-pane active" id="gspane-dock">
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">透明度／深淺</span><span class="gs-val" id="val-dockAlpha">80%</span></div><input type="range" class="gs-range" id="ctl-dockAlpha" min="0.10" max="0.95" step="0.01" value="0.80" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">上下漸層深度差</span><span class="gs-val" id="val-dockGradDepth">12%</span></div><input type="range" class="gs-range" id="ctl-dockGradDepth" min="0" max="0.30" step="0.02" value="0.12" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">毛玻璃模糊度</span><span class="gs-val" id="val-dockBlur">41px</span></div><input type="range" class="gs-range" id="ctl-dockBlur" min="0" max="56" step="1" value="41" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">透光色彩增豔度</span><span class="gs-val" id="val-dockSat">255%</span></div><input type="range" class="gs-range" id="ctl-dockSat" min="100" max="320" step="5" value="255" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">外框亮光／高光折射</span><span class="gs-val" id="val-dockSpecular">120%</span></div><input type="range" class="gs-range" id="ctl-dockSpecular" min="0" max="2.0" step="0.05" value="1.20" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">選中水滴發光強度</span><span class="gs-val" id="val-dockDroplet">70%</span></div><input type="range" class="gs-range" id="ctl-dockDroplet" min="0" max="2.0" step="0.05" value="0.70" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">水滴光暈色調（冰晶 ↔ 暖金）</span><span class="gs-val" id="val-dockGlowTint">100%</span></div><input type="range" class="gs-range" id="ctl-dockGlowTint" min="0" max="100" step="5" value="100" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">按鈕高度</span><span class="gs-val" id="val-dockHeight">50px</span></div><input type="range" class="gs-range" id="ctl-dockHeight" min="40" max="64" step="1" value="50" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">圖示大小</span><span class="gs-val" id="val-dockIconSize">20px</span></div><input type="range" class="gs-range" id="ctl-dockIconSize" min="16" max="28" step="1" value="20" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">底部列寬度比例</span><span class="gs-val" id="val-dockWidthPct">81%</span></div><input type="range" class="gs-range" id="ctl-dockWidthPct" min="68" max="96" step="1" value="81" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">距離螢幕底緣</span><span class="gs-val" id="val-dockBottom">22px</span></div><input type="range" class="gs-range" id="ctl-dockBottom" min="8" max="38" step="1" value="22" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-dockAlpha">透明度／深淺</label><span class="gs-val" id="val-dockAlpha">80%</span></div><input type="range" class="gs-range" id="ctl-dockAlpha" min="0.10" max="0.95" step="0.01" value="0.80" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-dockGradDepth">上下漸層深度差</label><span class="gs-val" id="val-dockGradDepth">12%</span></div><input type="range" class="gs-range" id="ctl-dockGradDepth" min="0" max="0.30" step="0.02" value="0.12" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-dockBlur">毛玻璃模糊度</label><span class="gs-val" id="val-dockBlur">41px</span></div><input type="range" class="gs-range" id="ctl-dockBlur" min="0" max="56" step="1" value="41" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-dockSat">透光色彩增豔度</label><span class="gs-val" id="val-dockSat">255%</span></div><input type="range" class="gs-range" id="ctl-dockSat" min="100" max="320" step="5" value="255" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-dockSpecular">外框亮光／高光折射</label><span class="gs-val" id="val-dockSpecular">120%</span></div><input type="range" class="gs-range" id="ctl-dockSpecular" min="0" max="2.0" step="0.05" value="1.20" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-dockDroplet">選中水滴發光強度</label><span class="gs-val" id="val-dockDroplet">70%</span></div><input type="range" class="gs-range" id="ctl-dockDroplet" min="0" max="2.0" step="0.05" value="0.70" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-dockGlowTint">水滴光暈色調（冰晶 ↔ 暖金）</label><span class="gs-val" id="val-dockGlowTint">100%</span></div><input type="range" class="gs-range" id="ctl-dockGlowTint" min="0" max="100" step="5" value="100" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-dockHeight">按鈕高度</label><span class="gs-val" id="val-dockHeight">50px</span></div><input type="range" class="gs-range" id="ctl-dockHeight" min="40" max="64" step="1" value="50" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-dockIconSize">圖示大小</label><span class="gs-val" id="val-dockIconSize">20px</span></div><input type="range" class="gs-range" id="ctl-dockIconSize" min="16" max="28" step="1" value="20" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-dockWidthPct">底部列寬度比例</label><span class="gs-val" id="val-dockWidthPct">81%</span></div><input type="range" class="gs-range" id="ctl-dockWidthPct" min="68" max="96" step="1" value="81" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-dockBottom">距離螢幕底緣</label><span class="gs-val" id="val-dockBottom">22px</span></div><input type="range" class="gs-range" id="ctl-dockBottom" min="8" max="38" step="1" value="22" /></div>
       </div>
 
       <!-- Tab 2: 上方全方塊卡片 (9 項) -->
       <div class="gs-pane" id="gspane-cards">
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">卡片不透明度（越低越透）</span><span class="gs-val" id="val-cardAlpha">72%</span></div><input type="range" class="gs-range" id="ctl-cardAlpha" min="0.20" max="0.92" step="0.01" value="0.72" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">卡片毛玻璃模糊度</span><span class="gs-val" id="val-cardBlur">26px</span></div><input type="range" class="gs-range" id="ctl-cardBlur" min="0" max="44" step="1" value="26" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">邊緣亮光／曲面高光</span><span class="gs-val" id="val-cardSpecular">80%</span></div><input type="range" class="gs-range" id="ctl-cardSpecular" min="0" max="1.8" step="0.05" value="0.80" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">卡片背景增豔度</span><span class="gs-val" id="val-cardSat">180%</span></div><input type="range" class="gs-range" id="ctl-cardSat" min="100" max="260" step="5" value="180" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">卡片圓角大小</span><span class="gs-val" id="val-cardRadius">12px</span></div><input type="range" class="gs-range" id="ctl-cardRadius" min="6" max="28" step="1" value="12" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">外框細線顯眼度</span><span class="gs-val" id="val-cardBorderAlpha">34%</span></div><input type="range" class="gs-range" id="ctl-cardBorderAlpha" min="0" max="0.80" step="0.02" value="0.34" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">卡片立體陰影深度</span><span class="gs-val" id="val-cardShadow">100%</span></div><input type="range" class="gs-range" id="ctl-cardShadow" min="0" max="1.6" step="0.05" value="1.00" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">卡片內距緊湊度</span><span class="gs-val" id="val-cardPadScale">100%</span></div><input type="range" class="gs-range" id="ctl-cardPadScale" min="0.75" max="1.25" step="0.05" value="1.00" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">文字對比陰影強度</span><span class="gs-val" id="val-textShadow">66%</span></div><input type="range" class="gs-range" id="ctl-textShadow" min="0" max="1.0" step="0.05" value="0.66" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-cardAlpha">卡片不透明度（越低越透）</label><span class="gs-val" id="val-cardAlpha">72%</span></div><input type="range" class="gs-range" id="ctl-cardAlpha" min="0.20" max="0.92" step="0.01" value="0.72" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-cardBlur">卡片毛玻璃模糊度</label><span class="gs-val" id="val-cardBlur">26px</span></div><input type="range" class="gs-range" id="ctl-cardBlur" min="0" max="44" step="1" value="26" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-cardSpecular">邊緣亮光／曲面高光</label><span class="gs-val" id="val-cardSpecular">80%</span></div><input type="range" class="gs-range" id="ctl-cardSpecular" min="0" max="1.8" step="0.05" value="0.80" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-cardSat">卡片背景增豔度</label><span class="gs-val" id="val-cardSat">180%</span></div><input type="range" class="gs-range" id="ctl-cardSat" min="100" max="260" step="5" value="180" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-cardRadius">卡片圓角大小</label><span class="gs-val" id="val-cardRadius">12px</span></div><input type="range" class="gs-range" id="ctl-cardRadius" min="6" max="28" step="1" value="12" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-cardBorderAlpha">外框細線顯眼度</label><span class="gs-val" id="val-cardBorderAlpha">34%</span></div><input type="range" class="gs-range" id="ctl-cardBorderAlpha" min="0" max="0.80" step="0.02" value="0.34" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-cardShadow">卡片立體陰影深度</label><span class="gs-val" id="val-cardShadow">100%</span></div><input type="range" class="gs-range" id="ctl-cardShadow" min="0" max="1.6" step="0.05" value="1.00" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-cardPadScale">卡片內距緊湊度</label><span class="gs-val" id="val-cardPadScale">100%</span></div><input type="range" class="gs-range" id="ctl-cardPadScale" min="0.75" max="1.25" step="0.05" value="1.00" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-textShadow">文字對比陰影強度</label><span class="gs-val" id="val-textShadow">66%</span></div><input type="range" class="gs-range" id="ctl-textShadow" min="0" max="1.0" step="0.05" value="0.66" /></div>
       </div>
 
       <!-- Tab 3: 彈出視窗與提示膠囊 (8 項 + 即時預覽鈕) -->
@@ -1098,28 +1098,28 @@
           <button type="button" class="gs-mini-btn" data-gs-preview-modal="modal-add-place">新增名單</button>
           <button type="button" class="gs-mini-btn" id="btn-gs-close-modals">關閉彈窗</button>
         </div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">彈窗玻璃不透明度</span><span class="gs-val" id="val-modalAlpha">72%</span></div><input type="range" class="gs-range" id="ctl-modalAlpha" min="0.30" max="0.96" step="0.01" value="0.72" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">彈窗毛玻璃模糊度</span><span class="gs-val" id="val-modalBlur">26px</span></div><input type="range" class="gs-range" id="ctl-modalBlur" min="0" max="48" step="1" value="26" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">彈窗透光增豔度</span><span class="gs-val" id="val-modalSat">210%</span></div><input type="range" class="gs-range" id="ctl-modalSat" min="100" max="280" step="5" value="210" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">彈窗邊緣與曲面亮光</span><span class="gs-val" id="val-modalSpecular">100%</span></div><input type="range" class="gs-range" id="ctl-modalSpecular" min="0" max="1.8" step="0.05" value="1.00" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">彈窗圓角大小</span><span class="gs-val" id="val-modalRadius">16px</span></div><input type="range" class="gs-range" id="ctl-modalRadius" min="8" max="30" step="1" value="16" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">彈窗內框／輸入框深度</span><span class="gs-val" id="val-modalInnerAlpha">50%</span></div><input type="range" class="gs-range" id="ctl-modalInnerAlpha" min="0.20" max="0.85" step="0.05" value="0.50" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">後方黑幕遮罩暗度</span><span class="gs-val" id="val-backdropDim">56%</span></div><input type="range" class="gs-range" id="ctl-backdropDim" min="0.15" max="0.88" step="0.02" value="0.56" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">後方黑幕景深模糊</span><span class="gs-val" id="val-backdropBlur">10px</span></div><input type="range" class="gs-range" id="ctl-backdropBlur" min="0" max="24" step="1" value="10" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-modalAlpha">彈窗玻璃不透明度</label><span class="gs-val" id="val-modalAlpha">72%</span></div><input type="range" class="gs-range" id="ctl-modalAlpha" min="0.30" max="0.96" step="0.01" value="0.72" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-modalBlur">彈窗毛玻璃模糊度</label><span class="gs-val" id="val-modalBlur">26px</span></div><input type="range" class="gs-range" id="ctl-modalBlur" min="0" max="48" step="1" value="26" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-modalSat">彈窗透光增豔度</label><span class="gs-val" id="val-modalSat">210%</span></div><input type="range" class="gs-range" id="ctl-modalSat" min="100" max="280" step="5" value="210" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-modalSpecular">彈窗邊緣與曲面亮光</label><span class="gs-val" id="val-modalSpecular">100%</span></div><input type="range" class="gs-range" id="ctl-modalSpecular" min="0" max="1.8" step="0.05" value="1.00" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-modalRadius">彈窗圓角大小</label><span class="gs-val" id="val-modalRadius">16px</span></div><input type="range" class="gs-range" id="ctl-modalRadius" min="8" max="30" step="1" value="16" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-modalInnerAlpha">彈窗內框／輸入框深度</label><span class="gs-val" id="val-modalInnerAlpha">50%</span></div><input type="range" class="gs-range" id="ctl-modalInnerAlpha" min="0.20" max="0.85" step="0.05" value="0.50" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-backdropDim">後方黑幕遮罩暗度</label><span class="gs-val" id="val-backdropDim">56%</span></div><input type="range" class="gs-range" id="ctl-backdropDim" min="0.15" max="0.88" step="0.02" value="0.56" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-backdropBlur">後方黑幕景深模糊</label><span class="gs-val" id="val-backdropBlur">10px</span></div><input type="range" class="gs-range" id="ctl-backdropBlur" min="0" max="24" step="1" value="10" /></div>
       </div>
 
       <!-- Tab 4: 背景、落雪與字體氛圍 (6 項) -->
       <div class="gs-pane" id="gspane-bg">
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">銀山背景暗化遮罩</span><span class="gs-val" id="val-bgScrim">62%</span></div><input type="range" class="gs-range" id="ctl-bgScrim" min="0.20" max="0.85" step="0.01" value="0.62" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">銀山背景景深微模糊</span><span class="gs-val" id="val-bgBlur">0px</span></div><input type="range" class="gs-range" id="ctl-bgBlur" min="0" max="16" step="1" value="0" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">銀山夜景色彩飽和度</span><span class="gs-val" id="val-bgSat">100%</span></div><input type="range" class="gs-range" id="ctl-bgSat" min="70" max="160" step="5" value="100" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">前景雪花濃度（0% 關閉）</span><span class="gs-val" id="val-snowOpacity">100%</span></div><input type="range" class="gs-range" id="ctl-snowOpacity" min="0" max="1.5" step="0.05" value="1.00" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">前景雪花飄落速度</span><span class="gs-val" id="val-snowSpeed">100%</span></div><input type="range" class="gs-range" id="ctl-snowSpeed" min="0.3" max="2.0" step="0.1" value="1.0" /></div>
-        <div class="gs-row"><div class="gs-row-head"><span class="gs-label">全站字體比例微縮放</span><span class="gs-val" id="val-fontScale">100%</span></div><input type="range" class="gs-range" id="ctl-fontScale" min="0.90" max="1.12" step="0.02" value="1.00" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-bgScrim">銀山背景暗化遮罩</label><span class="gs-val" id="val-bgScrim">62%</span></div><input type="range" class="gs-range" id="ctl-bgScrim" min="0.20" max="0.85" step="0.01" value="0.62" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-bgBlur">銀山背景景深微模糊</label><span class="gs-val" id="val-bgBlur">0px</span></div><input type="range" class="gs-range" id="ctl-bgBlur" min="0" max="16" step="1" value="0" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-bgSat">銀山夜景色彩飽和度</label><span class="gs-val" id="val-bgSat">100%</span></div><input type="range" class="gs-range" id="ctl-bgSat" min="70" max="160" step="5" value="100" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-snowOpacity">前景雪花濃度（0% 關閉）</label><span class="gs-val" id="val-snowOpacity">100%</span></div><input type="range" class="gs-range" id="ctl-snowOpacity" min="0" max="1.5" step="0.05" value="1.00" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-snowSpeed">前景雪花飄落速度</label><span class="gs-val" id="val-snowSpeed">100%</span></div><input type="range" class="gs-range" id="ctl-snowSpeed" min="0.3" max="2.0" step="0.1" value="1.0" /></div>
+        <div class="gs-row"><div class="gs-row-head"><label class="gs-label" for="ctl-fontScale">全站字體比例微縮放</label><span class="gs-val" id="val-fontScale">100%</span></div><input type="range" class="gs-range" id="ctl-fontScale" min="0.90" max="1.12" step="0.02" value="1.00" /></div>
       </div>
 
       <div class="gs-export-box" id="gs-export-box">
-        <textarea class="gs-export-textarea" id="gs-export-text" placeholder="可複製參數或貼上 JSON 設定後按「套用匯入」"></textarea>
+        <textarea class="gs-export-textarea" id="gs-export-text" aria-label="液態玻璃參數 JSON 匯出與匯入欄" spellcheck="false" placeholder="可複製參數或貼上 JSON 設定後按「套用匯入」"></textarea>
         <div style="display:flex;gap:6px;margin-top:6px;">
           <button type="button" class="gs-mini-btn" id="btn-gs-apply-import" style="flex:1;padding:6px;">套用貼上的 JSON 設定</button>
           <button type="button" class="gs-mini-btn" id="btn-gs-close-export">隱藏</button>
