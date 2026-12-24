@@ -714,27 +714,32 @@
         const sp = snowConfig.speed;
         const op = snowConfig.opacity;
 
-        // 細雪自然沉降與隨機落點堆積（完全不依賴跨座標碰撞，徹底杜絕捲動錯位）
-        if (dockW >= 40) {
-          if (frameCount % 2 === 0) {
-            const settle = 0.016 * sp * Math.min(1.3, op);
-            for (let i = 1; i < BINS - 1; i++) {
-              const cap = MAX_SNOW_H * edgeProfile[i] * driftBias[i];
-              if (bins[i] < cap) {
-                bins[i] = Math.min(cap, bins[i] + settle * edgeProfile[i] * driftBias[i]);
-              }
-            }
-          }
-          if (frameCount % 14 === 0) {
-            const bi = 3 + Math.floor(Math.random() * (BINS - 6));
-            depositSnow(bi, 0.55 * sp * Math.min(1.3, op));
-          }
-        }
+        // 取得底部玻璃列目前在視窗中的實際碰撞範圍（積雪本身仍畫在 dock-snow-canvas 內，確保捲動 0 位移）
+        const span = dockW >= 40 ? getDockSpan() : null;
+        const dockRect = (span && dockNav) ? dockNav.getBoundingClientRect() : null;
+        const canCollide = !!(dockRect && dockRect.width >= 40 && dockRect.top > 0 && dockRect.top < h + 20);
+        const hitLeft = canCollide ? dockRect.left + span.left : 0;
+        const hitRight = canCollide ? dockRect.left + span.right : 0;
+        const hitWidth = Math.max(1, hitRight - hitLeft);
 
         for (const f of flakes) {
+          const prevY = f.y;
           f.phase += 0.015 * sp;
           f.y += f.vy * sp;
           f.x += (f.vx + Math.sin(f.phase) * 0.18 + windGust) * sp;
+
+          // 真實物理碰撞：雪花實際碰到玻璃平台上緣（或現有雪面）時才在該落點堆積並吸收雪花
+          if (canCollide && f.x >= hitLeft && f.x <= hitRight) {
+            const u = (f.x - hitLeft) / hitWidth;
+            const bi = Math.max(1, Math.min(BINS - 2, Math.round(u * (BINS - 1))));
+            const surfaceY = dockRect.top - bins[bi] + 2;
+            if (prevY <= surfaceY + 4 && f.y >= surfaceY) {
+              depositSnow(bi, (0.42 + f.r * 0.28) * Math.min(1.3, op));
+              f.y = -4 - Math.random() * 14;
+              f.x = Math.random() * w;
+              continue;
+            }
+          }
 
           if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
           if (f.x > w + 4) f.x = -4;
@@ -746,7 +751,7 @@
           ctx.fill();
         }
 
-        if (frameCount % 3 === 0) relaxSnow();
+        if (frameCount % 4 === 0) relaxSnow();
         drawDockSnow(op);
       } else {
         for (let i = 0; i < BINS; i++) bins[i] *= 0.9;
