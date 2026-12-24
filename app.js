@@ -12,22 +12,22 @@
 
   // ==================== 完整還原 v2.16 和洋立體雙色金線 SVG Icon 系統 ====================
   const CRAFT = {
-    map: `<svg class="taisho-svg-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="21" rx="4.5" ry="1.5" opacity="0.6"/><path d="M12 2c-4 0-7 3-7 7 0 4.8 7 11.2 7 11.2S19 13.8 19 9c0-4-3-7-7-7z" fill="rgba(226,166,84,0.22)"/><circle cx="12" cy="9" r="2.6" fill="#131922"/></svg>`,
-    hotel: `<svg class="taisho-svg-icon" viewBox="0 0 24 24"><polygon points="12 2.5 2 10.5 22 10.5" fill="rgba(226,166,84,0.22)"/><rect x="4.5" y="10.5" width="15" height="9.5"/><rect x="9.5" y="14" width="5" height="6" fill="rgba(226,166,84,0.25)"/><circle cx="18" cy="13.5" r="1.2"/></svg>`,
-    transit: `<svg class="taisho-svg-icon" viewBox="0 0 24 24"><path d="M7 3h10l1.5 2.5H5.5L7 3z" fill="rgba(226,166,84,0.25)"/><rect x="4.5" y="5.5" width="15" height="12.5" rx="2" fill="rgba(226,166,84,0.15)"/><rect x="6.5" y="7.5" width="4.5" height="4"/><rect x="13" y="7.5" width="4.5" height="4"/><circle cx="12" cy="15" r="1.6"/><path d="m7 18-2 3M17 18l2 3"/></svg>`,
+    map: `<svg class="taisho-svg-icon" aria-hidden="true" viewBox="0 0 24 24"><ellipse cx="12" cy="21" rx="4.5" ry="1.5" opacity="0.6"/><path d="M12 2c-4 0-7 3-7 7 0 4.8 7 11.2 7 11.2S19 13.8 19 9c0-4-3-7-7-7z" fill="rgba(226,166,84,0.22)"/><circle cx="12" cy="9" r="2.6" fill="#131922"/></svg>`,
+    hotel: `<svg class="taisho-svg-icon" aria-hidden="true" viewBox="0 0 24 24"><polygon points="12 2.5 2 10.5 22 10.5" fill="rgba(226,166,84,0.22)"/><rect x="4.5" y="10.5" width="15" height="9.5"/><rect x="9.5" y="14" width="5" height="6" fill="rgba(226,166,84,0.25)"/><circle cx="18" cy="13.5" r="1.2"/></svg>`,
+    transit: `<svg class="taisho-svg-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h10l1.5 2.5H5.5L7 3z" fill="rgba(226,166,84,0.25)"/><rect x="4.5" y="5.5" width="15" height="12.5" rx="2" fill="rgba(226,166,84,0.15)"/><rect x="6.5" y="7.5" width="4.5" height="4"/><rect x="13" y="7.5" width="4.5" height="4"/><circle cx="12" cy="15" r="1.6"/><path d="m7 18-2 3M17 18l2 3"/></svg>`,
     /* 雙螺旋槳大正時代復古客機 */
-    flight: `<svg class="taisho-svg-icon" viewBox="0 0 24 24"><path d="M12 2.2c-1.1 0-1.8 1.1-1.8 2.8v12.8l-2.6 3.2h8.8l-2.6-3.2V5c0-1.7-.7-2.8-1.8-2.8z" fill="rgba(226,166,84,0.3)"/><path d="M11 6.2h2v2h-2z" fill="#131922" stroke="var(--amber)" stroke-width="0.8"/><path d="M1.5 9.6l9-1.3v3.2l-9-.8z M22.5 9.6l-9-1.3v3.2l9-.8z" fill="rgba(226,166,84,0.22)"/><rect x="5.1" y="7.5" width="3.2" height="5.2" rx="1.2" fill="rgba(226,166,84,0.35)"/><line x1="3.2" y1="7.3" x2="10.2" y2="7.3" stroke="var(--amber)" stroke-width="1.6"/><circle cx="6.7" cy="7.3" r="1.2" fill="var(--amber)"/><rect x="15.7" y="7.5" width="3.2" height="5.2" rx="1.2" fill="rgba(226,166,84,0.35)"/><line x1="13.8" y1="7.3" x2="20.8" y2="7.3" stroke="var(--amber)" stroke-width="1.6"/><circle cx="17.3" cy="7.3" r="1.2" fill="var(--amber)"/><path d="M7.2 19.8h9.6l-1.5 2.2h-6.6z" fill="rgba(226,166,84,0.25)"/><line x1="12" y1="18" x2="12" y2="22" stroke="var(--amber)" stroke-width="1.3"/></svg>`,
-    edit: `<svg class="taisho-svg-icon" viewBox="0 0 24 24"><polygon points="16 3 21 8 8 21 3 21 3 16 16 3" fill="rgba(226,166,84,0.22)"/><line x1="13.5" y1="5.5" x2="18.5" y2="10.5"/></svg>`,
-    del: `<svg class="taisho-svg-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" fill="rgba(194,74,74,0.2)"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>`,
-    food: `<svg class="taisho-svg-icon" viewBox="0 0 24 24"><path d="M4 12h16a8 8 0 0 1-16 0z" fill="rgba(226,166,84,0.22)"/><path d="M2 12h20M9 20h6M7 4.5l13 2.5"/></svg>`,
-    spot: `<svg class="taisho-svg-icon" viewBox="0 0 24 24"><path d="M2.5 5.5c5 2 14 2 19 0"/><path d="M4.5 9.5h15"/><path d="M7 6v15M17 6v15"/></svg>`,
-    shop: `<svg class="taisho-svg-icon" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z" fill="rgba(226,166,84,0.22)"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`,
-    compass: `<svg class="taisho-svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="rgba(226,166,84,0.18)"/><polygon points="15.8 8.2 13.6 13.6 8.2 15.8 10.4 10.4" fill="rgba(226,166,84,0.38)"/><circle cx="12" cy="12" r="1.3" fill="#131922"/></svg>`,
-    taxi: `<svg class="taisho-svg-icon" viewBox="0 0 24 24"><path d="M5 11l2-5h10l2 5" fill="rgba(226,166,84,0.2)"/><rect x="3" y="11" width="18" height="6" rx="1.8" fill="rgba(226,166,84,0.22)"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M10 4h4v2h-4z"/></svg>`,
-    phone: `<svg class="taisho-svg-icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" fill="rgba(226,166,84,0.22)"/></svg>`,
-    speech: `<svg class="taisho-svg-icon" viewBox="0 0 24 24"><path class="svg-accent-fill" d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 9.5h8M8 12.5h5"/></svg>`,
-    speaker: `<svg class="taisho-svg-icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="rgba(226,166,84,0.25)"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>`,
-    plus: `<svg class="taisho-svg-icon" style="width:13px;height:13px;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`
+    flight: `<svg class="taisho-svg-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2.2c-1.1 0-1.8 1.1-1.8 2.8v12.8l-2.6 3.2h8.8l-2.6-3.2V5c0-1.7-.7-2.8-1.8-2.8z" fill="rgba(226,166,84,0.3)"/><path d="M11 6.2h2v2h-2z" fill="#131922" stroke="var(--amber)" stroke-width="0.8"/><path d="M1.5 9.6l9-1.3v3.2l-9-.8z M22.5 9.6l-9-1.3v3.2l9-.8z" fill="rgba(226,166,84,0.22)"/><rect x="5.1" y="7.5" width="3.2" height="5.2" rx="1.2" fill="rgba(226,166,84,0.35)"/><line x1="3.2" y1="7.3" x2="10.2" y2="7.3" stroke="var(--amber)" stroke-width="1.6"/><circle cx="6.7" cy="7.3" r="1.2" fill="var(--amber)"/><rect x="15.7" y="7.5" width="3.2" height="5.2" rx="1.2" fill="rgba(226,166,84,0.35)"/><line x1="13.8" y1="7.3" x2="20.8" y2="7.3" stroke="var(--amber)" stroke-width="1.6"/><circle cx="17.3" cy="7.3" r="1.2" fill="var(--amber)"/><path d="M7.2 19.8h9.6l-1.5 2.2h-6.6z" fill="rgba(226,166,84,0.25)"/><line x1="12" y1="18" x2="12" y2="22" stroke="var(--amber)" stroke-width="1.3"/></svg>`,
+    edit: `<svg class="taisho-svg-icon" aria-hidden="true" viewBox="0 0 24 24"><polygon points="16 3 21 8 8 21 3 21 3 16 16 3" fill="rgba(226,166,84,0.22)"/><line x1="13.5" y1="5.5" x2="18.5" y2="10.5"/></svg>`,
+    del: `<svg class="taisho-svg-icon" aria-hidden="true" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" fill="rgba(194,74,74,0.2)"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>`,
+    food: `<svg class="taisho-svg-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16a8 8 0 0 1-16 0z" fill="rgba(226,166,84,0.22)"/><path d="M2 12h20M9 20h6M7 4.5l13 2.5"/></svg>`,
+    spot: `<svg class="taisho-svg-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2.5 5.5c5 2 14 2 19 0"/><path d="M4.5 9.5h15"/><path d="M7 6v15M17 6v15"/></svg>`,
+    shop: `<svg class="taisho-svg-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z" fill="rgba(226,166,84,0.22)"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`,
+    compass: `<svg class="taisho-svg-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="rgba(226,166,84,0.18)"/><polygon points="15.8 8.2 13.6 13.6 8.2 15.8 10.4 10.4" fill="rgba(226,166,84,0.38)"/><circle cx="12" cy="12" r="1.3" fill="#131922"/></svg>`,
+    taxi: `<svg class="taisho-svg-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 11l2-5h10l2 5" fill="rgba(226,166,84,0.2)"/><rect x="3" y="11" width="18" height="6" rx="1.8" fill="rgba(226,166,84,0.22)"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M10 4h4v2h-4z"/></svg>`,
+    phone: `<svg class="taisho-svg-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" fill="rgba(226,166,84,0.22)"/></svg>`,
+    speech: `<svg class="taisho-svg-icon" aria-hidden="true" viewBox="0 0 24 24"><path class="svg-accent-fill" d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 9.5h8M8 12.5h5"/></svg>`,
+    speaker: `<svg class="taisho-svg-icon" aria-hidden="true" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="rgba(226,166,84,0.25)"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>`,
+    plus: `<svg class="taisho-svg-icon" aria-hidden="true" style="width:13px;height:13px;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`
   };
 
   // ==================== Safe Storage ====================
@@ -148,9 +148,22 @@
     }
   }
 
+  const FOCUSABLE_SEL = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  const modalLastFocus = new Map();
+
+  function getModalFocusables(modalEl) {
+    return Array.from(modalEl.querySelectorAll(FOCUSABLE_SEL)).filter((node) => {
+      const style = window.getComputedStyle(node);
+      return style.display !== 'none' && style.visibility !== 'hidden' && node.offsetParent !== null;
+    });
+  }
+
   function openModal(id, opts = {}) {
     const el = document.getElementById(id);
     if (!el) return;
+    if (document.activeElement && document.activeElement instanceof HTMLElement && !el.contains(document.activeElement)) {
+      modalLastFocus.set(id, document.activeElement);
+    }
     const keepStudio = !!(opts.keepStudio || preserveStudioOnNextModal);
     preserveStudioOnNextModal = false;
     if (!keepStudio) closeGlassStudio();
@@ -158,6 +171,21 @@
     el.classList.add('open');
     el.setAttribute('aria-hidden', 'false');
     syncBodyLock();
+    const sheet = el.querySelector('.modal-sheet');
+    if (sheet && !sheet.hasAttribute('tabindex')) sheet.setAttribute('tabindex', '-1');
+    requestAnimationFrame(() => {
+      const focusables = getModalFocusables(el);
+      const target = focusables[0] || sheet;
+      if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
+    });
+  }
+
+  function restoreModalFocus(id) {
+    const prev = modalLastFocus.get(id);
+    modalLastFocus.delete(id);
+    if (prev && prev.isConnected && typeof prev.focus === 'function') {
+      requestAnimationFrame(() => prev.focus({ preventScroll: true }));
+    }
   }
 
   function closeModal(id) {
@@ -168,19 +196,42 @@
     resetSheetStyles(el);
     if (id === 'modal-phrase' || id === 'modal-driver') stopSpeech();
     syncBodyLock();
+    restoreModalFocus(id);
   }
 
   function closeAllModals() {
+    let lastId = null;
     document.querySelectorAll('.modal-backdrop.open').forEach((m) => {
+      lastId = m.id;
       m.classList.remove('open');
       m.setAttribute('aria-hidden', 'true');
       resetSheetStyles(m);
     });
     stopSpeech();
     syncBodyLock();
+    if (lastId) restoreModalFocus(lastId);
   }
 
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      const openModals = Array.from(document.querySelectorAll('.modal-backdrop.open'));
+      if (openModals.length) {
+        const topModal = openModals[openModals.length - 1];
+        const focusables = getModalFocusables(topModal);
+        if (focusables.length) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && (document.activeElement === first || !topModal.contains(document.activeElement))) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && (document.activeElement === last || !topModal.contains(document.activeElement))) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
+      return;
+    }
     if (e.key !== 'Escape') return;
     const openModals = Array.from(document.querySelectorAll('.modal-backdrop.open'));
     if (openModals.length) {
@@ -899,6 +950,12 @@
       if (manual) showToast('預覽模式使用參考匯率 0.2150（正式版自動連線即時更新）');
       return false;
     }
+    const fetchBtn = document.getElementById('fx-fetch-live');
+    if (manual && fetchBtn) {
+      if (fetchBtn.disabled) return false;
+      fetchBtn.disabled = true;
+      fetchBtn.setAttribute('aria-busy', 'true');
+    }
     const srcEl = document.getElementById('fx-rate-source');
     if (manual && srcEl) srcEl.textContent = '正在取得最新即時匯率...';
     const controller = new AbortController();
@@ -923,6 +980,11 @@
       clearTimeout(timer);
       if (manual) showToast('目前離線，沿用上次快取匯率');
       return false;
+    } finally {
+      if (manual && fetchBtn) {
+        fetchBtn.disabled = false;
+        fetchBtn.removeAttribute('aria-busy');
+      }
     }
   }
 
@@ -1458,7 +1520,7 @@
       const showTag = !!tag;
 
       return `
-        <article class="tl-item ${itemCls}" data-idx="${idx}" style="--stagger-i:${Math.min(idx, 6)}">
+        <article class="tl-item ${itemCls}" data-idx="${idx}" tabindex="0" aria-expanded="false" style="--stagger-i:${Math.min(idx, 6)}">
           <div class="tl-dot" aria-hidden="true"></div>
           <div class="tl-meta-row">
             <span class="tl-time-inline">${escHtml(formatTlTimeInline(item.time))}</span>
@@ -1467,18 +1529,18 @@
           <div class="taisho-card tl-card">
             <div class="tl-card-head">
               <h3 class="tl-title">${escHtml(item.title)}</h3>
-              <span class="tl-expand-cue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 9.5L12 15l5.5-5.5"/></svg></span>
+              <span class="tl-expand-cue" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6.5 9.5L12 15l5.5-5.5"/></svg></span>
             </div>
             ${item.note ? `<p class="tl-note">${escHtml(item.note)}</p>` : ''}
             <div class="tl-actions">
               <div class="btn-group">
-                <button type="button" class="taisho-action-btn" data-tl-move="-1" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} title="上移" aria-label="上移">↑</button>
-                <button type="button" class="taisho-action-btn" data-tl-move="1" data-idx="${idx}" ${idx === dayData.items.length - 1 ? 'disabled' : ''} title="下移" aria-label="下移">↓</button>
+                <button type="button" class="taisho-action-btn" data-tl-move="-1" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} title="上移" aria-label="上移行程">↑</button>
+                <button type="button" class="taisho-action-btn" data-tl-move="1" data-idx="${idx}" ${idx === dayData.items.length - 1 ? 'disabled' : ''} title="下移" aria-label="下移行程">↓</button>
               </div>
               <div class="btn-group">
-                <a href="${mapUrlFor(item.q, item.title)}" target="_blank" rel="noopener" class="taisho-action-btn" title="開啟 Google 地圖">${CRAFT.map}</a>
-                <button type="button" class="taisho-action-btn" data-tl-edit="${idx}" title="修改行程">${CRAFT.edit}</button>
-                <button type="button" class="taisho-action-btn is-danger" data-tl-del="${idx}" title="刪除行程">${CRAFT.del}</button>
+                <a href="${mapUrlFor(item.q, item.title)}" target="_blank" rel="noopener" class="taisho-action-btn" title="開啟 Google 地圖" aria-label="開啟 Google 地圖：${escHtml(item.title)}">${CRAFT.map}</a>
+                <button type="button" class="taisho-action-btn" data-tl-edit="${idx}" title="修改行程" aria-label="修改行程：${escHtml(item.title)}">${CRAFT.edit}</button>
+                <button type="button" class="taisho-action-btn is-danger" data-tl-del="${idx}" title="刪除行程" aria-label="刪除行程：${escHtml(item.title)}">${CRAFT.del}</button>
               </div>
             </div>
           </div>
@@ -1698,7 +1760,11 @@
     btn.addEventListener('click', () => {
       haptic(5);
       activePlaceArea = btn.dataset.parea || 'ALL';
-      document.querySelectorAll('#places-area-bar .filter-chip').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('#places-area-bar .filter-chip').forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
       renderPlaces();
     });
   });
@@ -1707,7 +1773,11 @@
     btn.addEventListener('click', () => {
       haptic(5);
       activePlaceCat = btn.dataset.pcat || 'ALL';
-      document.querySelectorAll('#places-cat-bar .filter-chip').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('#places-cat-bar .filter-chip').forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
       renderPlaces();
     });
   });
@@ -1958,7 +2028,7 @@
         catBarTrack.innerHTML = sortedCats.map(([cat, v]) => `<div class="cat-bar-seg" style="width:${((v / grandTwd) * 100).toFixed(2)}%;background:${CAT_COLOR_MAP[cat] || '#7A8390'};"></div>`).join('');
         catLegend.innerHTML = sortedCats.map(([cat, v]) => {
           const shortName = (DATA.expenseCategories || []).find((c) => c.name === cat)?.short || cat;
-          return `<span class="cat-legend-item" data-legend-cat="${escHtml(cat)}"><span class="cat-legend-dot" style="background:${CAT_COLOR_MAP[cat] || '#7A8390'};"></span>${escHtml(shortName)} ${Math.round((v / grandTwd) * 100)}%</span>`;
+          return `<button type="button" class="cat-legend-item" data-legend-cat="${escHtml(cat)}" aria-pressed="${walletCatFilter === cat ? 'true' : 'false'}"><span class="cat-legend-dot" aria-hidden="true" style="background:${CAT_COLOR_MAP[cat] || '#7A8390'};"></span>${escHtml(shortName)} ${Math.round((v / grandTwd) * 100)}%</button>`;
         }).join('');
       } else { catBarTrack.innerHTML = ''; catLegend.innerHTML = ''; }
     }
@@ -1974,7 +2044,7 @@
       const twd = expenseToTwd(ex);
       const isJpy = ex.currency === 'JPY';
       return `
-        <article class="taisho-card exp-card" data-exp-idx="${origIdx}">
+        <article class="taisho-card exp-card" data-exp-idx="${origIdx}" tabindex="0" aria-expanded="false">
           <div class="exp-row">
             <div class="exp-left">
               <div class="exp-title">${escHtml(ex.title || '未命名消費')}</div>
@@ -1992,8 +2062,8 @@
           <div class="exp-actions">
             <span style="font-size:11px;color:var(--amber);font-family:var(--font-mono);">修改或刪除此筆消費</span>
             <div class="btn-group">
-              <button type="button" class="taisho-action-btn" data-exp-edit="${origIdx}" title="修改">${CRAFT.edit}</button>
-              <button type="button" class="taisho-action-btn is-danger" data-exp-del="${origIdx}" title="刪除">${CRAFT.del}</button>
+              <button type="button" class="taisho-action-btn" data-exp-edit="${origIdx}" title="修改" aria-label="修改消費：${escHtml(ex.title || '未命名消費')}">${CRAFT.edit}</button>
+              <button type="button" class="taisho-action-btn is-danger" data-exp-del="${origIdx}" title="刪除" aria-label="刪除消費：${escHtml(ex.title || '未命名消費')}">${CRAFT.del}</button>
             </div>
           </div>
         </article>
@@ -2203,7 +2273,7 @@
              <line x1="-5" y1="0" x2="5" y2="0" stroke="#131922" stroke-width="1.2"/>
            </svg>`;
       return `
-      <article class="taisho-card vintage-ticket-card" data-tkt-idx="${idx}">
+      <article class="taisho-card vintage-ticket-card" data-tkt-idx="${idx}" tabindex="0" aria-expanded="false">
         <div class="ticket-head">
           <span class="ticket-title">${escHtml(t.title)}</span>
           <span class="ticket-code">${escHtml(t.code || 'PASS')}</span>
@@ -2239,8 +2309,8 @@
         <div class="ticket-actions">
           <span style="font-size:11px;color:var(--amber);font-family:var(--font-mono);">修改或刪除此張票券</span>
           <div class="btn-group">
-            <button type="button" class="taisho-action-btn" data-tkt-edit="${idx}" title="修改">${CRAFT.edit}</button>
-            <button type="button" class="taisho-action-btn is-danger" data-tkt-del="${idx}" title="刪除">${CRAFT.del}</button>
+            <button type="button" class="taisho-action-btn" data-tkt-edit="${idx}" title="修改" aria-label="修改票券：${escHtml(t.title)}">${CRAFT.edit}</button>
+            <button type="button" class="taisho-action-btn is-danger" data-tkt-del="${idx}" title="刪除" aria-label="刪除票券：${escHtml(t.title)}">${CRAFT.del}</button>
           </div>
         </div>
       </article>
@@ -2424,7 +2494,7 @@
           <div class="hotel-addr">${escHtml(h.address)} · ${escHtml(h.accessNote)}</div>
           <div class="hotel-actions">
             <button type="button" class="btn-brass-secondary" style="flex:1;padding:8px 10px;" data-driver-idx="${idx}">${CRAFT.taxi}<span>司機指差卡</span></button>
-            <a href="${mapUrlFor(h.q, h.jpName)}" target="_blank" rel="noopener" class="taisho-action-btn" title="開啟 Google 地圖">${CRAFT.map}</a>
+            <a href="${mapUrlFor(h.q, h.jpName)}" target="_blank" rel="noopener" class="taisho-action-btn" title="開啟 Google 地圖" aria-label="開啟 Google 地圖：${escHtml(h.shortName)}">${CRAFT.map}</a>
           </div>
         </article>
       `).join('');
@@ -2531,7 +2601,7 @@
     }
 
     box.innerHTML = filteredPhrases.map((p, idx) => `
-      <article class="taisho-card phrase-card" data-pidx="${idx}">
+      <article class="taisho-card phrase-card" data-pidx="${idx}" tabindex="0" role="button" aria-label="放大檢視日語指差卡：${escHtml(p.zh)}">
         <div class="phrase-head">
           <span class="tl-tag">${CRAFT.speech}<span>${escHtml(p.cat)}</span></span>
           <div class="phrase-head-tools">
@@ -2625,10 +2695,10 @@
     box.classList.toggle('is-editing', checklistEditMode);
 
     box.innerHTML = allChecklist.map((item, idx) => `
-      <div class="taisho-card checklist-item ${item.done ? 'is-done' : ''}" data-chk-idx="${idx}">
-        <span class="chk-box">${item.done ? '✓' : ''}</span>
+      <div class="taisho-card checklist-item ${item.done ? 'is-done' : ''}" data-chk-idx="${idx}" role="checkbox" tabindex="0" aria-checked="${item.done ? 'true' : 'false'}">
+        <span class="chk-box" aria-hidden="true">${item.done ? '✓' : ''}</span>
         <span class="chk-text">${escHtml(item.text)}</span>
-        <button type="button" class="taisho-action-btn is-danger" data-chk-del="${idx}" title="刪除" aria-label="刪除此項目">${CRAFT.del}</button>
+        <button type="button" class="taisho-action-btn is-danger" data-chk-del="${idx}" title="刪除" aria-label="刪除此項目：${escHtml(item.text)}">${CRAFT.del}</button>
       </div>
     `).join('');
   }
@@ -2695,6 +2765,12 @@
       led.classList.remove('is-synced', 'is-syncing', 'is-offline', 'is-idle');
       led.classList.add('is-' + (stateKey || 'idle'));
     }
+    const topSyncBtn = document.getElementById('btn-top-sync');
+    if (topSyncBtn) {
+      const label = `雲端同步狀態：${statusText || '待機'}（點擊立即同步）`;
+      topSyncBtn.setAttribute('aria-label', label);
+      topSyncBtn.title = label;
+    }
     const shareBtn = document.getElementById('btn-share-gas');
     if (shareBtn) shareBtn.style.display = (!IS_PREVIEW_SANDBOX && getGasUrl()) ? 'inline-flex' : 'none';
   }
@@ -2753,14 +2829,19 @@
     }
   }
 
+  let cloudPullInFlight = false;
   async function pullFromCloud(force = false, silent = true) {
     if (IS_PREVIEW_SANDBOX) {
       updateCloudUI('預覽沙盒（不影響試算表）', 'synced');
       if (!silent) showToast('預覽模式採安全沙盒，測試異動不會動到真實試算表');
       return true;
     }
+    if (cloudPullInFlight) return false;
     const url = getGasUrl();
     if (!url) { updateCloudUI('尚未綁定後台', 'idle'); return false; }
+    cloudPullInFlight = true;
+    const syncBtns = [document.getElementById('btn-top-sync'), document.getElementById('btn-gas-sync')].filter(Boolean);
+    syncBtns.forEach((b) => { b.disabled = true; b.setAttribute('aria-busy', 'true'); });
     updateCloudUI('連線檢查中...', 'syncing');
     try {
       const sep = url.includes('?') ? '&' : '?';
@@ -2786,8 +2867,44 @@
       updateCloudUI('離線快取中', 'offline');
       if (!silent) showToast('連線失敗，目前使用本機快取');
       return false;
+    } finally {
+      cloudPullInFlight = false;
+      syncBtns.forEach((b) => { b.disabled = false; b.removeAttribute('aria-busy'); });
     }
   }
+
+  // ==================== v3.3 Keyboard & ARIA State Delegation ====================
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const target = e.target;
+    if (!target || !(target instanceof HTMLElement)) return;
+    if (target.matches('.tl-item, .exp-card, .vintage-ticket-card, .phrase-card, .checklist-item')) {
+      e.preventDefault();
+      target.click();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!t || !(t instanceof HTMLElement)) return;
+    const ttBtn = t.closest('#jr-oishida-tt-toggle');
+    if (ttBtn) {
+      requestAnimationFrame(() => {
+        const card = document.getElementById('jr-oishida-tt-card');
+        if (card) ttBtn.setAttribute('aria-expanded', card.classList.contains('is-open') ? 'true' : 'false');
+      });
+    }
+    const tdirBtn = t.closest('.transit-dir-btn');
+    if (tdirBtn) {
+      document.querySelectorAll('.transit-dir-btn').forEach((b) => b.setAttribute('aria-selected', b === tdirBtn ? 'true' : 'false'));
+    }
+    const cardEl = t.closest('.tl-item, .exp-card, .vintage-ticket-card');
+    if (cardEl && !t.closest('button, a')) {
+      requestAnimationFrame(() => {
+        cardEl.setAttribute('aria-expanded', cardEl.classList.contains('is-expanded') ? 'true' : 'false');
+      });
+    }
+  });
 
   function scheduleCloudPush() {
     if (IS_PREVIEW_SANDBOX || !getGasUrl()) return;
