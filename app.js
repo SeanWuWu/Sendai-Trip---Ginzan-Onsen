@@ -433,8 +433,8 @@
     let w = window.innerWidth;
     let h = Math.max(window.innerHeight, Math.round(canvas.getBoundingClientRect().height || window.innerHeight));
     let dockW = 0;
-    const DOCK_H = 26;
-    const DOCK_BASE_Y = 22;
+    const DOCK_H = 32;
+    const DOCK_BASE_Y = 28;
     let rafId = null;
 
     function resizeSkyCanvas(force = false) {
@@ -474,20 +474,20 @@
       new ResizeObserver(() => resizeDockCanvas()).observe(dockNav);
     }
 
-    // 46 顆層次感飄雪粒子
-    const flakes = Array.from({ length: 46 }, () => ({
+    // 64 顆層次感飄雪粒子
+    const flakes = Array.from({ length: 64 }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
-      r: Math.random() * 2.1 + 0.85,
-      vy: Math.random() * 0.56 + 0.30,
+      r: Math.random() * 2.1 + 0.9,
+      vy: Math.random() * 0.65 + 0.40,
       vx: (Math.random() - 0.5) * 0.24,
       phase: Math.random() * Math.PI * 2,
-      a: Math.random() * 0.42 + 0.22
+      a: Math.random() * 0.42 + 0.24
     }));
 
     // 底部液態玻璃積雪高度場（直接繪製於 dock-snow-canvas 局部座標，與玻璃 0ms 同步不跑位）
     const BINS = 52;
-    const MAX_SNOW_H = 10.5;
+    const MAX_SNOW_H = 14.5;
     const bins = new Float32Array(BINS);
     const edgeProfile = new Float32Array(BINS);
     const driftBias = new Float32Array(BINS);
@@ -735,7 +735,7 @@
             const bi = Math.max(1, Math.min(BINS - 2, Math.round(u * (BINS - 1))));
             const surfaceY = dockRect.top - bins[bi] + 2;
             if (prevY <= surfaceY + 4 && f.y >= surfaceY) {
-              depositSnow(bi, (1.15 + f.r * 0.55) * Math.min(1.3, op));
+              depositSnow(bi, (1.85 + f.r * 0.85) * Math.min(1.3, op));
               const localX = span.left + u * span.width;
               spawnPuff(localX, DOCK_BASE_Y - bins[bi] - 0.5, (Math.random() - 0.5) * 0.45, -0.35 - Math.random() * 0.35, Math.max(0.8, f.r * 0.65), 0.72);
               landedAny = true;
